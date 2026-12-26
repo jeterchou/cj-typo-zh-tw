@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>標點間距量測｜CJ-Typo zh-TW</title>
+<!-- 單檔量測頁：用任何瀏覽器直接開啟即可。寬度單位為 em，量測的是兩個字元放在「台」與「台」之間時佔的寬度。
+     字型預設由 notofonts/noto-cjk（OFL-1.1）載入；加 ?font=網址 可改用其他字型。 -->
+<style>
+body{font:16px/1.6 system-ui,sans-serif;margin:2rem;max-width:60rem}
+table{border-collapse:collapse}td,th{border:1px solid #999;padding:.2rem .6rem;text-align:start}
+#stage{position:absolute;visibility:hidden}
+.m{display:inline-block;white-space:nowrap;font:100px Probe;letter-spacing:0;text-autospace:no-autospace}
+.space-all{text-spacing-trim:space-all}
+.halt{font-feature-settings:"halt" 1}
+.margin{margin-inline-end:-.5em}
+.autospace{text-autospace:normal}
+</style>
+<h1>標點間距量測</h1>
+<p id="info">載入字型中…</p>
+<table id="out"></table>
+<div id="stage"></div>
+<script>
+const FONT = new URLSearchParams(location.search).get('font') ||
+  'https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/TC/NotoSansTC-Regular.otf';
+const PAIRS = ['，「', '。《', '：「', '」，', '》。', '。」', '「『', '」』', '」「', '！「', '？」', '【「', '」】', '“‘',
+  '‧「', '·《', '・「', '文「', '」文', '文《', '》文'];
+const OPEN = '「『《〈（【〔“‘', CLOSE = '」』》〉）】〕”’', CENTRED = '，。、：；';
+// 備援比對用的最小規則：開始括號接在標點之後，或結束括號接在標點之前，就收半個字寬。
+const trims = ([a, b]) => (OPEN.includes(b) && (OPEN + CLOSE + CENTRED).includes(a)) || (CLOSE.includes(a) && (CLOSE + CENTRED).includes(b));
+const MODES = {
+  '未調整': (p) => ['space-all', p],
+  '瀏覽器原生': (p) => ['', p],
+  '備援：margin': (p) => ['space-all', trims(p) ? `<span class="margin">${p[0]}</span>${p[1]}` : p],
+  '備援：halt': (p) => ['space-all', !trims(p) ? p : OPEN.includes(p[1]) ? `${p[0]}<span class="halt">${p[1]}</span>` : `<span class="halt">${p[0]}</span>${p[1]}`],
+};
+const stage = document.getElementById('stage');
+function width(cls, html) {
+  stage.innerHTML = `<span class="m ${cls}">${html}</span>`;
+  return stage.firstChild.getBoundingClientRect().width / 100;
+}
+window.go = async () => {
+  const face = await new FontFace('Probe', `url(${JSON.stringify(FONT)})`).load();
+  document.fonts.add(face);
+  const result = { pairs: {}, autospace: {} };
+  for (const p of PAIRS) {
+    result.pairs[p] = {};
+    for (const [name, make] of Object.entries(MODES)) {
+      const [cls, html] = make(p);
+      result.pairs[p][name] = +(width(cls, `台${html}台`) - 2).toFixed(2);
+    }
+  }
+  for (const t of ['台A台', '台1台', '台‧台', '台·台', '台・台']) result.autospace[t] = +(width('autospace', t) - width('', t)).toFixed(3);
+  result.initialAutospace = getComputedStyle(document.body).textAutospace ?? null;
+  result.supports = Object.fromEntries(['text-spacing-trim', 'text-autospace'].map((k) => [k, CSS.supports(k, 'normal')]));
+  result.supports['hanging-punctuation'] = CSS.supports('hanging-punctuation', 'allow-end');
+  result.ua = navigator.userAgent;
+  return result;
+};
+go().then((r) => {
+  document.getElementById('info').textContent = `${r.ua}｜支援：${JSON.stringify(r.supports)}｜text-autospace 增加的寬度（em）：${JSON.stringify(r.autospace)}`;
+  const names = Object.keys(MODES);
+  document.getElementById('out').innerHTML = `<tr><th>組合</th>${names.map((n) => `<th>${n}</th>`).join('')}</tr>` +
+    Object.entries(r.pairs).map(([p, v]) => `<tr><td>${p}</td>${names.map((n) => `<td>${v[n].toFixed(2)}</td>`).join('')}</tr>`).join('');
+}, (e) => { document.getElementById('info').textContent = `字型載入失敗：${e}`; });
+</script>
+</html>
