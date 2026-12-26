@@ -1,4 +1,4 @@
-// 瀏覽器使用：目前的瀏覽器與字型已能原生擠壓標點，而且沒有開啟光學校正時，不更動 DOM。
+// 瀏覽器使用：瀏覽器與字型已能原生擠壓時，只標記原生不處理的部分（！？ 與括號相鄰，以及光學校正）。
 // 不要用在由 React、Vue 等框架管理的節點；那些內容請改用 markHtml。
 import { markClass, matchesLang } from './rules.js';
 
@@ -31,19 +31,18 @@ export function unmarkDom(root) {
 /**
  * 使用網頁字型時，請在 document.fonts.ready 之後呼叫；判斷以 root 的字型為準。
  * @param {HTMLElement} root
- * @param {{langs?: string[], optical?: boolean, force?: boolean, skip?: string}} [options] skip：另外要略過的選擇器
+ * @param {{langs?: string[], exclamation?: boolean, optical?: boolean, force?: boolean, skip?: string}} [options] skip：另外要略過的選擇器
  * @returns {number} 標記數量
  */
 export function markDom(root, options = {}) {
   unmarkDom(root);
   const native = !options.force && trimsNatively(root);
-  if (native && !options.optical) return 0;
   const skip = options.skip ? `${SKIP},${options.skip}` : SKIP;
   const found = [];
   let line = [];
   const flush = () => {
     for (let i = 0; i + 1 < line.length; i += 1) {
-      const cls = markClass(line[i].char, line[i + 1].char, options);
+      const cls = markClass(line[i].char, line[i + 1].char, { ...options, trim: !native });
       if (cls) found.push({ ...line[i], cls });
     }
     line = [];

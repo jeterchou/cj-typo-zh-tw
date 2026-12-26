@@ -5,6 +5,7 @@
 const OPEN = new Set('「『《〈（【〔〖［｛｟〘〚');
 const CLOSE = new Set('」』》〉）】〕〗］｝｠〙〛');
 const CENTRED = new Set('、。，．：；·‧・\u3000');
+const EXCLAMATION = new Set('！？');
 const TEXT = /[\p{Script=Han}\p{Script=Bopomofo}\p{Script=Latin}\p{Nd}]/u;
 
 /** 這兩個相鄰字元是否要合計縮減半個字寬。 */
@@ -13,6 +14,14 @@ export function shouldTrim(first, second) {
   if (OPEN.has(second)) return OPEN.has(first) || CLOSE.has(first) || CENTRED.has(first) || /\p{Ps}/u.test(first);
   if (CLOSE.has(first)) return CLOSE.has(second) || CENTRED.has(second) || /\p{Pe}/u.test(second);
   return false;
+}
+
+/**
+ * ！？ 與括號相鄰時，是否收掉括號外側的半個字寬：「！「」「」？」要收，「？」」不收（！？ 置中，中間沒有括號的空白）。
+ * 依據是《中文排版需求》「夾注符號與其他符號連續排列」的原則；瀏覽器原生不處理這一項。
+ */
+export function shouldTrimExclamation(first, second) {
+  return (EXCLAMATION.has(first) && OPEN.has(second)) || (CLOSE.has(first) && EXCLAMATION.has(second));
 }
 
 const group = (bracket) => ('《》〈〉'.includes(bracket) ? 'angle' : '「」『』'.includes(bracket) ? 'corner' : 'paren');
@@ -25,9 +34,10 @@ export function opticalGroup(first, second) {
 }
 
 /** 第一個字元需要的 class；不需要標記時為空字串。 */
-export function markClass(first, second, { trim = true, optical = false } = {}) {
+export function markClass(first, second, { trim = true, exclamation = true, optical = false } = {}) {
   const classes = [];
   if (trim && shouldTrim(first, second)) classes.push('cjt-trim');
+  if (exclamation && shouldTrimExclamation(first, second)) classes.push('cjt-trim-always');
   const kind = optical ? opticalGroup(first, second) : '';
   if (kind) classes.push(`cjt-optical-${kind}`);
   return classes.length ? `cjt ${classes.join(' ')}` : '';

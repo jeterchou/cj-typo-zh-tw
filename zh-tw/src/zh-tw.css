@@ -18,4 +18,7 @@
 [data-cjt="marks"], [data-cjt="marks"] [lang] { text-spacing-trim: space-all; }
 [data-cjt="marks"] .cjt-trim { --cjt-trim: .5em; }
 
+/* ！？ 與括號相鄰：瀏覽器原生不處理，一律由標記調整。 */
+.cjt-trim-always { --cjt-trim: .5em; }
+
 .cjt { margin-inline-end: calc(0em - var(--cjt-trim, 0em) - var(--cjt-optical, 0em)); }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { matchesLang, opticalGroup, shouldTrim } from '../src/rules.js';
+import { matchesLang, opticalGroup, shouldTrim, shouldTrimExclamation } from '../src/rules.js';
 import { markHtml, unmarkHtml } from '../src/html.js';
 
 const brief = (html, options = { lang: 'zh-Hant' }) => markHtml(html, options)
@@ -10,6 +10,13 @@ test('擠壓規則', () => {
   for (const pair of ['，「', '。《', '：「', '」，', '》。', '「『', '」』', '」「', '【「', '」】', '・「', '》·', '」）', '(「', '」)', '」　', '　「']) assert.ok(shouldTrim(...pair), pair);
   for (const pair of ['。」', '，」', '：」', '！「', '？」', '」！', '文「', '」文', '，，', '“‘', 'A(']) assert.ok(!shouldTrim(...pair), pair);
   assert.ok(!shouldTrim('', '「') && !shouldTrim('」', ''));
+});
+
+test('！？ 與括號相鄰', () => {
+  for (const pair of ['！「', '？《', '」！', '》？', '）！']) assert.ok(shouldTrimExclamation(...pair), pair);
+  for (const pair of ['？」', '！）', '！？', '文！', '！文', '，「']) assert.ok(!shouldTrimExclamation(...pair), pair);
+  assert.equal(brief('好！「走」？'), '好[！--always]「走[」--always]？');
+  assert.equal(brief('好！「走」？', { lang: 'zh-TW', exclamation: false }), '好！「走」？');
 });
 
 test('光學校正分類', () => {

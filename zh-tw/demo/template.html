@@ -17,8 +17,9 @@ p{margin:.5rem 0}.note{font-size:.9rem;opacity:.8;max-width:40em}
 label{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}input[type=range]{flex:1 1 12rem;accent-color:var(--accent)}
 output{font-variant-numeric:tabular-nums;min-width:4em}
 .scroll{overflow-x:auto}table{border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:.35rem .9rem .35rem 0;text-align:start;white-space:nowrap}
-td:last-child{white-space:normal}
-.big{font-size:1.4rem}
+h3{font-size:1rem;margin:1.75rem 0 .25rem}
+.rules td{font-size:1.5rem}.rules td,.rules th{padding-inline-end:2rem}
+mark{color:inherit;background:light-dark(#f6d9cf,#6b3425)}
 </style>
 <h1>台灣正體中文標點排版</h1>
 <p class="note">相鄰的全形標點會留下過多空白。本專案優先使用瀏覽器原生的 CSS，缺少支援時才以標記補足。</p>
@@ -40,12 +41,16 @@ td:last-child{white-space:normal}
 <label for="optical">縮減量 <input id="optical" type="range" min="0" max="0.4" step="0.01" value="0"><output for="optical"></output></label>
 <div id="optical-sample" data-sample></div>
 
-<h2>規則</h2>
-<div class="scroll"><table>
-<thead><tr><th>組合</th><th>未調整</th><th>本專案</th><th>處理</th></tr></thead>
-<tbody id="rules"></tbody></table></div>
+<h2>調整了哪些地方</h2>
+<p class="note">色塊是兩個相鄰標點合計佔的寬度。色塊變窄，就是收掉了中間多餘的空白。</p>
+<div class="scroll"><table class="rules">
+<thead><tr><th>調整前</th><th>調整後</th></tr></thead>
+<tbody id="changed"></tbody></table></div>
+<h3>維持不變</h3>
+<p class="note">台灣字形的句號、逗號、驚嘆號與問號都放在字框正中央。後面接下引號時，兩者之間沒有括號造成的大片空白，所以不收。</p>
+<div class="scroll"><table class="rules"><tbody id="kept"></tbody></table></div>
 
-<template id="sample"><p>店員問：「你讀過《河岸散步》（新版）嗎？」我說：「讀過，『渡船』那章最好。」</p><p>書架上還有《山城》、《海風》，以及 2026 年出版的《雨季》。她點頭（像是早就知道），《海風》「值得再讀」。</p></template>
+<template id="sample"><p>店員問：「你讀過《河岸散步》（新版）嗎？」我說：「讀過，『渡船』那章最好。」</p><p>她笑了！「還有嗎？」書架上還有《山城》、《海風》，以及 2026 年出版的《雨季》。她點頭（像是早就知道），《海風》「值得再讀」。</p></template>
 <script type="module">
 /*{{js}}*/
 const $ = (id) => document.getElementById(id);
@@ -58,15 +63,15 @@ const bind = (id, apply) => { const input = $(id); const out = document.querySel
 bind('width', (v) => { document.querySelector('.wrap').style.width = `${v}em`; return `${v} 字`; });
 markDom($('optical-sample'), { optical: true });
 bind('optical', (v) => { for (const k of ['angle', 'corner', 'paren', 'pair']) $('optical-sample').style.setProperty(`--cjt-optical-${k}`, `${v}em`); return `${Number(v).toFixed(2)}em`; });
-const probe = document.createElement('span');
-probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:100px';
-document.body.append(probe);
-const width = (cls, text, mark) => { probe.className = cls; probe.textContent = text; delete probe.dataset.cjt; if (mark) markDom(probe); return `${(probe.getBoundingClientRect().width / 100 - 2).toFixed(2)} 字`; };
-for (const [pair, why] of [['，「', '縮半個字'], ['」，', '縮半個字'], ['「『', '縮半個字'], ['」「', '縮半個字'], ['。」', '點號置中，不縮'], ['！「', '不縮']]) {
-  const text = `文${pair}文`;
-  const row = $('rules').insertRow();
-  row.innerHTML = `<td class="big off">${text}</td><td>${width('off', text)}</td><td>${width('', text, true)}</td><td>${why}</td>`;
-}
-probe.remove();
+const rows = (id, list) => {
+  for (const [before, pair, after] of list) {
+    const text = `${before}<mark>${pair}</mark>${after}`;
+    const row = $(id).insertRow();
+    row.innerHTML = `<td class="off">${text}</td><td>${text}</td>`;
+    markDom(row.cells[1]);
+  }
+};
+rows('changed', [['他說', '：「', '好'], ['「好', '」，', '他說'], ['附註', '（「', '山城'], ['《山城', '》《', '海風'], ['太好了', '！「', '走吧'], ['你說「好', '」？', '真的嗎']]);
+rows('kept', [['走吧', '。」', '他說'], ['真的嗎', '？」', '他問']]);
 </script>
 </html>

@@ -19,7 +19,7 @@ const output = markHtml(html); // 文字不變；重複執行結果相同；unma
 
 ```js
 import { markDom } from './src/dom.js';
-document.fonts.ready.then(() => markDom(document.body)); // 已能原生擠壓時不更動 DOM
+document.fonts.ready.then(() => markDom(document.body)); // 已能原生擠壓時，只標記原生不處理的部分
 ```
 
 | 選項 | 說明 |
@@ -27,6 +27,7 @@ document.fonts.ready.then(() => markDom(document.body)); // 已能原生擠壓�
 | `langs` | 處理的語言，預設 `['zh-Hant', 'zh-TW']`，包含其子標籤 |
 | `lang` | 只有 `markHtml`：片段沒有 `lang` 屬性時的語言 |
 | `skip` | 額外略過的內容；`markHtml` 為函式，`markDom` 為選擇器 |
+| `exclamation` | 調整 `！？` 與括號相鄰的空白，預設 `true` |
 | `optical` | 加上光學校正標記，預設 `false` |
 | `force` | 只有 `markDom`：一律使用標記，不採用原生擠壓 |
 
@@ -39,7 +40,10 @@ Chrome 與 Edge 需要字型的 `halt` 功能才能原生擠壓，部分系統�
 ## 規則
 
 - 縮半個字寬：開始括號連續、結束括號連續、結束括號接開始括號、點號接開始括號、結束括號接點號，以及間隔號與括號相鄰。
-- 不縮：`。」` 這類點號接結束括號（台灣字形的點號置中）；`！？` 與括號相鄰；彎引號。
+- `！？` 接開始括號、結束括號接 `！？`：同樣縮半個字寬。這是本專案加上的規則，瀏覽器原生不處理，所以一律使用標記；`exclamation: false` 可關閉。
+- 不縮：`。」` 這類點號接結束括號（台灣字形的點號置中）；`？」` 這類驚嘆號、問號接結束括號；彎引號。
+
+規則依據 W3C《中文排版需求》：夾注符號與其他符號相鄰時，合計 2 字寬應縮為 1.5 字寬。同一份文件也指出，台灣許多印刷品採用完全不調整的風格，因此這是一種排版風格的選擇，不是台灣的強制規定。
 
 彎引號在許多字型中是比例寬，縮減會造成重疊，因此不處理。
 

@@ -19,7 +19,7 @@ export const unmarkHtml = (html) => html.replace(MARK, '$1');
 
 /**
  * @param {string} html 完整頁面或片段
- * @param {{lang?: string, langs?: string[], trim?: boolean, optical?: boolean, skip?: (tag: string) => boolean}} [options]
+ * @param {{lang?: string, langs?: string[], trim?: boolean, exclamation?: boolean, optical?: boolean, skip?: (tag: string) => boolean}} [options]
  *   lang：片段本身沒有 lang 屬性時的語言。skip：傳入開始標籤，回傳 true 則略過該元素。
  */
 export function markHtml(html, options = {}) {
