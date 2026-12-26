@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<title>CJ-Typo zh-TW 瀏覽器測試</title>
+<link rel="stylesheet" href="../src/zh-tw.css">
+<link rel="stylesheet" href="../src/optical.css">
+<style>
+.m{display:inline-block;white-space:nowrap;font-size:100px;text-autospace:no-autospace}
+.w{font-size:100px;line-height:1.2;text-autospace:no-autospace}
+</style>
+<body><div id="stage"></div><pre id="log"></pre>
+<script type="module">
+import { shouldTrim, shouldTrimExclamation } from '../src/rules.js';
+import { markHtml } from '../src/html.js';
+import { markDom, unmarkDom, trimsNatively } from '../src/dom.js';
+
+const FONT = new URLSearchParams(location.search).get('font') ||
+  'https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/TC/NotoSansTC-Regular.otf';
+const stage = document.getElementById('stage');
+const failures = [];
+let checks = 0;
+const equal = (got, want, label) => { checks += 1; if (typeof want === 'number' ? Math.abs(got - want) > 0.02 : got !== want) failures.push(`${label}: ${got}，應為 ${want}`); };
+const show = (cls, html) => { stage.innerHTML = `<div class="${cls}">${html}</div>`; return stage.firstChild; };
+const em = (html) => show('m', html).getBoundingClientRect().width / 100;
+const mark = (text, o) => markHtml(text, { lang: 'zh-Hant', ...o });
+// 每個字元所在的行與起點（em）
+function positions(box) {
+  const out = [];
+  const origin = box.getBoundingClientRect();
+  const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walker.nextNode());) for (let i = 0; i < n.length; i += 1) {
+    const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1);
+    const q = [...r.getClientRects()].at(-1);
+    out.push({ char: n.data[i], line: Math.round((q.top - origin.top) / 120), left: (q.left - origin.left) / 100 });
+  }
+  return out;
+}
+
+window.run = async () => {
+  document.fonts.add(await new FontFace('Probe', `url(${JSON.stringify(FONT)})`).load());
+  stage.style.fontFamily = 'Probe';
+  const native = trimsNatively(stage);
+  equal(native, CSS.supports('text-spacing-trim', 'normal'), '測試字型的原生判斷');
+  const chars = [...'「『《〈（【〔」』》〉）】〕、。，．：；·・！？文'];
+  // 間隔號在部分字型是比例寬，所以先量每個字元單獨的寬度。
+  const alone = Object.fromEntries(chars.map((c) => [c, em(`台${c}台`) - 2]));
+  for (const a of chars) for (const b of chars) {
+    const text = `台${a}${b}台`;
+    // 前後的「台」不會影響擠壓，寬度只由這一組決定。
+    const want = 2 + alone[a] + alone[b] - (shouldTrim(a, b) ? 0.5 : 0);
+    const extra = shouldTrimExclamation(a, b) ? 0.5 : 0; // 瀏覽器原生不處理
+    equal(em(mark(text)), want - extra, `標記 ${a}${b}`);
+    if (native) equal(em(text), want, `原生 ${a}${b}`);
+  }
+  equal(em(mark('台「甲<b>」</b>，乙')), 5.5, '跨行內元素');
+  equal(em(mark('台「『甲』」，「乙')), 7, '連續多個標點');
+
+  // 換行後，行首的開始括號維持全形，後面的字不位移。
+  for (const text of ['台台台，「台台', '台台」「台台']) {
+    const box = show('w', mark(text)); box.style.width = `${text.indexOf('「')}em`;
+    const at = positions(box); const i = text.indexOf('「');
+    equal(at[i].line, 1, `換行 ${text}`); equal(at[i + 1].left, 1, `行首括號 ${text}`);
+  }
+
+  // 光學校正：未設定時不變；設定後只加上設定值。
+  equal(em(mark('台「台」台', { optical: true })), 5, '光學校正預設');
+  stage.style.setProperty('--cjt-optical-corner', '.1em');
+  equal(em(mark('台「台」台', { optical: true })), 4.8, '光學校正 0.1em');
+  stage.style.setProperty('--cjt-optical-pair', '.1em');
+  equal(em(mark('台」「台', { optical: true })), 3.4, '光學校正加擠壓');
+  stage.removeAttribute('style'); stage.style.fontFamily = 'Probe';
+
+  // DOM 標記
+  const source = '<p>看<a href="#">「甲」</a>，乙<code>，「</code><span lang="ja">，「</span></p><p>，</p><p>「</p>';
+  stage.innerHTML = source;
+  equal(markDom(stage), native ? 0 : 1, 'DOM 標記數');
+  equal(markDom(stage, { force: true }), 1, 'DOM 強制標記');
+  const once = stage.innerHTML;
+  markDom(stage, { force: true }); equal(stage.innerHTML, once, 'DOM 重複執行');
+  equal(once, markHtml(source, { lang: 'zh-Hant' }), 'DOM 與 HTML 標記一致');
+  unmarkDom(stage); equal(stage.innerHTML, source, 'DOM 還原');
+  // 系統字型不一定有 halt；無論有沒有，結果都要少半個字寬。
+  stage.style.fontFamily = 'sans-serif';
+  const box = show('m', '台」「台'); box.style.setProperty('text-spacing-trim', 'space-all');
+  const full = box.getBoundingClientRect().width; box.removeAttribute('style');
+  markDom(stage); equal((box.getBoundingClientRect().width - full) / 100, -0.5, '系統字型');
+  unmarkDom(stage);
+  // 強制標記時不會與原生擠壓重複。
+  stage.style.fontFamily = 'Probe';
+  // ！？ 不論有沒有原生支援都要標記。
+  stage.innerHTML = '<p>好！「走」，走</p>';
+  equal(markDom(stage), native ? 1 : 2, '！？ 的 DOM 標記數');
+  const forced = show('m', '台」「台'); markDom(stage, { force: true });
+  equal(forced.getBoundingClientRect().width / 100, 3.5, '強制標記'); unmarkDom(stage);
+  stage.innerHTML = '';
+  return { native, checks, failures, ua: navigator.userAgent };
+};
+window.go = window.run;
+if (!navigator.webdriver) run().then((r) => { document.getElementById('log').textContent = JSON.stringify(r, null, 2); });
+</script>

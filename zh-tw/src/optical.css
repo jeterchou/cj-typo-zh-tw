@@ -1,0 +1,7 @@
+/* 可選的光學校正：縮減單一括號外側的空白。這是視覺偏好，不是排版規範。
+   預設全部為 0；數值與字型有關，請依自己的字型設定，例如 :root { --cjt-optical-corner: .1em; }
+   需搭配 markHtml 或 markDom 的 optical: true。 */
+.cjt-optical-angle { --cjt-optical: var(--cjt-optical-angle, 0em); }
+.cjt-optical-corner { --cjt-optical: var(--cjt-optical-corner, 0em); }
+.cjt-optical-paren { --cjt-optical: var(--cjt-optical-paren, 0em); }
+.cjt-optical-pair { --cjt-optical: var(--cjt-optical-pair, 0em); }
