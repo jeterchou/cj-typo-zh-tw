@@ -18,7 +18,7 @@ label{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}input[type=range
 output{font-variant-numeric:tabular-nums;min-width:4em}
 .scroll{overflow-x:auto}table{border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:.35rem .9rem .35rem 0;text-align:start;white-space:nowrap}
 h3{font-size:1rem;margin:1.75rem 0 .25rem}
-.rules td{font-size:1.5rem}.rules td,.rules th{padding-inline-end:2rem}
+.rules td{font-size:clamp(1.1rem,5.2vw,1.5rem)}.rules td,.rules th{padding-inline-end:clamp(.75rem,4vw,2rem)}
 mark{color:inherit;background:light-dark(#f6d9cf,#6b3425)}
 </style>
 <h1>台灣正體中文標點排版</h1>
@@ -71,7 +71,7 @@ const rows = (id, list) => {
     markDom(row.cells[1]);
   }
 };
-rows('changed', [['他說', '：「', '好'], ['「好', '」，', '他說'], ['附註', '（「', '山城'], ['《山城', '》《', '海風'], ['太好了', '！「', '走吧'], ['你說「好', '」？', '真的嗎']]);
+rows('changed', [['他說', '：「', '好'], ['「好', '」，', '他說'], ['附註', '（「', '山城'], ['《山城', '》《', '海風'], ['太好了', '！「', '走吧'], ['「好', '」？', '真的']]);
 rows('kept', [['走吧', '。」', '他說'], ['真的嗎', '？」', '他問']]);
 </script>
 </html>
