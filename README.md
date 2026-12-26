@@ -1,90 +1,74 @@
-[简体中文](README.cn.md)
+[正體中文](README.zh-TW.md)
 
-# CJ Typographer
+# CJ-Typo zh-TW
 
-A optimizer for Chinese and Japanese typography on websites
+Punctuation spacing for Traditional Chinese (Taiwan) on the web.
 
-## Background
+Full-width punctuation marks each take up one character width, so two in a row leave a large gap. CJ-Typo zh-TW removes the extra half width and adds spacing between Chinese and Latin text. The text itself never changes.
 
-Both Chinese and Japanese mainly use full-width characters, including Chinese characters, kana and some full-width punctuations. For aesthetic reasons, consecutive full-width punctuations requires space adjustment. See [Requirements for Japanese Text Layout](https://www.w3.org/TR/jlreq/#positioning_of_consecutive_opening_brackets_closing_brackets_comma_full_stops_and_middle_dots) for Japanese and [Requirements for Chinese Text Layout](https://www.w3.org/TR/clreq/#compression_rules_for_consecutive_punctuation_marks) for Chinese. Besides, extra spacing is necessary between full-width characters (Chinese characters and kana) and proportional-width character (Latin letters and digits).
+![Before and after: the gap between adjacent punctuation marks becomes narrower](docs/zh-tw/images/before-after.png)
 
-## Install
+**[Live demo](https://jeterchou.github.io/cj-typo-zh-tw/)** · [Download](https://github.com/jeterchou/cj-typo-zh-tw/releases) · [Full documentation (Traditional Chinese)](zh-tw/README.md)
 
-This project uses [node](http://nodejs.org/) and [npm](https://npmjs.com/). Make sure you have had them installed.
+> This is a public beta (0.1.0-beta.1). The API and rules may still change. It is not on npm yet.
 
-```shell
-$ git clone https://github.com/hiugiak/cj-typo.git
-$ cd cj-typo
-$ npm install
-$ npm run build
-```
+## Features
 
-Built files can be found under `dist` directory. Copy files under `dist\` to your own project, and include them in HTML head:
+- **Native CSS first.** With a supporting font, Chrome and Edge handle most punctuation themselves. Safari, Firefox and other cases fall back to inline markup.
+- **Made for Taiwan glyphs.** Commas and full stops sit in the centre of their box, so `。」` keeps its width, while `！「` and `」？` are adjusted.
+- **No font required.** The Taiwan version bundles no fonts, and the fallback does not need the `halt` OpenType feature.
+- **Reversible.** Running it twice gives the same result, and removing the markup restores the original HTML.
+
+## Quick start
+
+1. Download the zip from [Releases](https://github.com/jeterchou/cj-typo-zh-tw/releases) and put its `src` folder in your site, for example as `cj-typo`.
+2. Set the page language, then load the stylesheet and script:
 
 ```html
-<link href="cj-typo.css" rel="stylesheet">
-<script src="cj-typo.min.js"></script>
+<html lang="zh-Hant-TW">
+<head>
+  <link rel="stylesheet" href="/cj-typo/zh-tw.css">
+  <script type="module">
+    import { markDom } from '/cj-typo/dom.js';
+    document.fonts.ready.then(() => markDom(document.body));
+  </script>
+</head>
 ```
 
-## Usage
-
-If you want to optimize typography in all `.cj-typo` elements in Japanese style, run this Javascript code when HTML document is loaded:
+Static sites can add the markup at build time instead, so nothing runs in the reader's browser:
 
 ```js
-var cjTypo = new CJTypo({
-  lang: CJTypo.Lang.JP
-})
-cjTypo.render('.cj-typo');
+import { markHtml } from './cj-typo/html.js';
+const output = markHtml(html);
 ```
-
-Replace `CJTypo.Lang.JP` and `.cj-typo` with what you want. See [Options](#options) section.
-
-Check out [sample](sample.html) for a preview.
-
-**Requirement**: space adjustment between consecutive punctuations requires a font supports ["halt" OpenType feature](https://helpx.adobe.com/fonts/using/open-type-syntax.html#halt). Or you can use the fonts in [fonts](fonts) directory.
 
 ## Options
 
-* `lang: CJTypo.Lang`
+| Option | Description |
+| --- | --- |
+| `langs` | Languages to process, including their subtags. Default: `['zh-Hant', 'zh-TW']` |
+| `lang` | `markHtml` only: the language of a fragment that has no `lang` attribute |
+| `skip` | Extra content to skip: a function for `markHtml`, a selector for `markDom` |
+| `exclamation` | Adjust `！` and `？` next to brackets. Default: `true` |
+| `optical` | Add markup for optional optical spacing. Default: `false` |
+| `force` | `markDom` only: always use markup, never native trimming |
 
-    **Required**. Which set of rules to be used, `CJTypo.Lang.SC` for simplified Chinese, `CJTypo.Lang.TC` for traditional Chinese and `CJTypo.Lang.JP` for Japanese.
+Add `data-cjt-skip` to an element to leave it alone.
 
-* `autoSpace: boolean`
+If you use `markHtml` with system fonts, add `data-cjt="marks"` to `<html>`. Chrome and Edge can only trim natively when the font has `halt`, and some system fonts do not.
 
-    Add extra space between full-width character and proportional-width character if `true`.
+## Is this a standard?
 
-    **Default**: `true`
+It is a style choice, not a requirement. The W3C [Requirements for Chinese Text Layout draft](https://w3c.github.io/clreq/) describes how to adjust adjacent punctuation, and also notes that many printed works in Taiwan do not adjust it at all.
 
-* `compressPunctuations: boolean`
+## Browser support
 
-    Compress punctuations if `true`.
+Tested in Chromium 159, Firefox 162 and WebKitGTK 2.52.6. The Safari app on macOS and iOS has not been fully tested. Horizontal text only.
 
-    **Default**: `true`
+## Relationship to CJ-Typo
 
-* `includeLangCodes: string[]`
-
-    Language codes to include. If a child element's `lang` attribute is set to other language codes, it will be skipped. The default values depends on the 'lang' option. Specifying as `*` will skip language check.
-
-    **Default**
-
-    | lang | includeLangCodes |
-    | ---- | ---------------- |
-    | TC   | `zh`, `zh-TW`, `zh-HK` |
-    | SC   | `zh`, `zh-CN` |
-    | JP   | `ja` |
-
-* `skipSelectors: string`
-
-    A child element will be skipped if it matches the selectors.
-
-    **Default**: `code,img`
-
-* `strictMode: boolean`
-
-    Match punctuation marks with precise unicodes, especially moddle dot "·" (U+00B7) in simplified Chinese, when strict mode is on. Otherwise, marks matching will be fuzzy, for example, U+00B7, U+2027 and U+30FB are all regarded as middle dot in simplified Chinese.
-
-    **Default**: `true`
+This is a fork of [hiugiak/cj-typo](https://github.com/hiugiak/cj-typo). The Taiwan version is new code in `zh-tw/`; the original code, fonts and documentation are kept unchanged. For Simplified Chinese or Japanese, see the original documentation in [English](README.upstream.md) or [Simplified Chinese](README.cn.md).
 
 ## License
 
-[MIT](LICENSE) @ Zhou Xiaojie
+[MIT](LICENSE). The original project is copyright Zhou Xiaojie. See [zh-tw/LICENSE](zh-tw/LICENSE) for the `zh-tw/` notice.

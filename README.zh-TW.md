@@ -1,0 +1,61 @@
+[English](README.md)
+
+# CJ-Typo zh-TW
+
+讓網頁上的台灣正體中文標點不再空得太開。
+
+相鄰的全形標點各佔一個字寬，中間會留下一大塊空白。CJ-Typo zh-TW 收掉多餘的半個字寬，並在中文與英數字之間加上間距。文字內容不會改變。
+
+![調整前後對照：「他說：「好」、「好」，他說」、「《山城》《海風》」與「太好了！「走吧」」，調整後相鄰標點之間的空白變窄](docs/zh-tw/images/before-after.png)
+
+**[線上 Demo](https://jeterchou.github.io/cj-typo-zh-tw/)** ・ [下載](https://github.com/jeterchou/cj-typo-zh-tw/releases) ・ [完整說明](zh-tw/README.md)
+
+> 目前是公開測試版（0.1.0-beta.1），API 與規則仍可能調整，尚未發布到 npm。
+
+## 特色
+
+- **優先使用瀏覽器原生 CSS。** Chrome 與 Edge 搭配支援的字型時，由瀏覽器處理大部分標點；Safari、Firefox 與其他情況改用標記補足。
+- **依台灣字形設計。** 句號、逗號置中，所以 `。」` 維持原寬；`！「` 和 `」？` 會調整。
+- **不綁定字型。** 正體中文版不附字型，備援方式也不需要字型的 `halt` 功能。
+- **可以還原。** 重複執行結果相同，移除標記就能回到原本的 HTML。
+
+## 快速開始
+
+1. 從 [Releases](https://github.com/jeterchou/cj-typo-zh-tw/releases) 下載壓縮檔，把 `src` 資料夾放進網站，例如改名為 `cj-typo`。
+2. 頁面標示語言，並載入樣式與程式：
+
+```html
+<html lang="zh-Hant-TW">
+<head>
+  <link rel="stylesheet" href="/cj-typo/zh-tw.css">
+  <script type="module">
+    import { markDom } from '/cj-typo/dom.js';
+    document.fonts.ready.then(() => markDom(document.body));
+  </script>
+</head>
+```
+
+靜態網站也可以在建置時處理，讀者的瀏覽器就不必執行程式：
+
+```js
+import { markHtml } from './cj-typo/html.js';
+const output = markHtml(html);
+```
+
+選項、完整規則與已知限制請見[完整說明](zh-tw/README.md)。
+
+## 這是標準做法嗎？
+
+不是強制規定。W3C《中文排版需求》[草案](https://w3c.github.io/clreq/)提供了調整原則，也指出台灣許多印刷品採用不調整的風格。兩種做法都可以，本專案提供的是「想調整時」的工具。各地規範比較與實測數據請見[技術基準](docs/zh-tw/technical-baseline.md)。
+
+## 瀏覽器支援
+
+已在 Chromium 159、Firefox 162、WebKitGTK 2.52.6 通過測試。macOS 與 iOS 的 Safari App 尚未完整測試。目前只支援橫排。
+
+## 與原專案的關係
+
+本專案是 [hiugiak/cj-typo](https://github.com/hiugiak/cj-typo) 的 Fork。台灣正體中文版是 `zh-tw/` 內新寫的程式，原專案的程式、字型與說明都保留，沒有更動。需要簡體中文或日文規則，請看原專案說明：[English](README.upstream.md)、[简体中文](README.cn.md)。
+
+## 授權
+
+[MIT](LICENSE)。原專案著作權屬 Zhou Xiaojie，`zh-tw/` 的授權聲明見 [zh-tw/LICENSE](zh-tw/LICENSE)。
