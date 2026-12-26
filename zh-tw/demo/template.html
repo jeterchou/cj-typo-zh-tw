@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>CJ-Typo zh-TW：台灣正體中文標點排版</title>
+<style>
+/*{{css}}*/
+:root{color-scheme:light dark;--line:light-dark(#d5d5d0,#444);--accent:light-dark(#a33b1f,#f0967c)}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:2rem 1.25rem 4rem;max-width:72rem;font:17px/1.8 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:light-dark(#fbfbf8,#181817);color:light-dark(#222,#e8e8e3)}
+h1{font-size:1.7rem;line-height:1.4;margin:0 0 .5rem}h2{font-size:1.15rem;margin:2.5rem 0 .5rem}
+p{margin:.5rem 0}.note{font-size:.9rem;opacity:.8;max-width:40em}
+.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:1.5rem}
+.columns h3{font-size:.95rem;margin:0;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
+.off{text-spacing-trim:space-all;text-autospace:no-autospace}
+.wrap{border-inline-end:1px dashed var(--accent);max-width:100%}
+label{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}input[type=range]{flex:1 1 12rem;accent-color:var(--accent)}
+output{font-variant-numeric:tabular-nums;min-width:4em}
+.scroll{overflow-x:auto}table{border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:.35rem .9rem .35rem 0;text-align:start;white-space:nowrap}
+td:last-child{white-space:normal}
+.big{font-size:1.4rem}
+</style>
+<h1>台灣正體中文標點排版</h1>
+<p class="note">相鄰的全形標點會留下過多空白。本專案優先使用瀏覽器原生的 CSS，缺少支援時才以標記補足。</p>
+<p class="note" id="status" role="status"></p>
+
+<h2>同一段文字的比較</h2>
+<div class="columns">
+<section><h3>未調整</h3><div class="off" data-sample></div></section>
+<section><h3>只用瀏覽器原生 CSS</h3><div data-sample></div></section>
+<section><h3>CJ-Typo zh-TW</h3><div data-sample data-mark></div></section>
+</div>
+
+<h2>換行檢查</h2>
+<label for="width">行寬 <input id="width" type="range" min="6" max="36" value="18"><output for="width"></output></label>
+<div class="wrap" data-sample data-mark></div>
+
+<h2>光學校正（可選，預設關閉）</h2>
+<p class="note">縮減單一括號外側的空白。這是視覺偏好，不是排版規範；適合的數值會隨字型改變。</p>
+<label for="optical">縮減量 <input id="optical" type="range" min="0" max="0.4" step="0.01" value="0"><output for="optical"></output></label>
+<div id="optical-sample" data-sample></div>
+
+<h2>規則</h2>
+<div class="scroll"><table>
+<thead><tr><th>組合</th><th>未調整</th><th>本專案</th><th>處理</th></tr></thead>
+<tbody id="rules"></tbody></table></div>
+
+<template id="sample"><p>店員問：「你讀過《河岸散步》（新版）嗎？」我說：「讀過，『渡船』那章最好。」</p><p>書架上還有《山城》、《海風》，以及 2026 年出版的《雨季》。她點頭（像是早就知道），《海風》「值得再讀」。</p></template>
+<script type="module">
+/*{{js}}*/
+const $ = (id) => document.getElementById(id);
+for (const box of document.querySelectorAll('[data-sample]')) box.append($('sample').content.cloneNode(true));
+const native = trimsNatively(document.body);
+const supported = CSS.supports('text-spacing-trim', 'normal');
+for (const box of document.querySelectorAll('[data-mark]')) markDom(box);
+$('status').textContent = `你的瀏覽器${supported ? '支援' : '不支援'}原生標點擠壓，${supported && !native ? '但目前的字型缺少所需功能，' : ''}因此使用${native ? '原生 CSS' : '標記備援'}；${CSS.supports('text-autospace', 'normal') ? '支援' : '不支援'}原生中西文間距。`;
+const bind = (id, apply) => { const input = $(id); const out = document.querySelector(`output[for=${id}]`); const run = () => { out.textContent = apply(input.value); }; input.addEventListener('input', run); run(); };
+bind('width', (v) => { document.querySelector('.wrap').style.width = `${v}em`; return `${v} 字`; });
+markDom($('optical-sample'), { optical: true });
+bind('optical', (v) => { for (const k of ['angle', 'corner', 'paren', 'pair']) $('optical-sample').style.setProperty(`--cjt-optical-${k}`, `${v}em`); return `${Number(v).toFixed(2)}em`; });
+const probe = document.createElement('span');
+probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:100px';
+document.body.append(probe);
+const width = (cls, text, mark) => { probe.className = cls; probe.textContent = text; delete probe.dataset.cjt; if (mark) markDom(probe); return `${(probe.getBoundingClientRect().width / 100 - 2).toFixed(2)} 字`; };
+for (const [pair, why] of [['，「', '縮半個字'], ['」，', '縮半個字'], ['「『', '縮半個字'], ['」「', '縮半個字'], ['。」', '點號置中，不縮'], ['！「', '不縮']]) {
+  const text = `文${pair}文`;
+  const row = $('rules').insertRow();
+  row.innerHTML = `<td class="big off">${text}</td><td>${width('off', text)}</td><td>${width('', text, true)}</td><td>${why}</td>`;
+}
+probe.remove();
+</script>
+</html>
