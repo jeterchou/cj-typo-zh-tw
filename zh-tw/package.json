@@ -1,6 +1,6 @@
 {
   "name": "cj-typo-zh-tw",
-  "version": "0.0.0",
+  "version": "0.1.0-beta.1",
   "private": true,
   "description": "台灣正體中文的標點擠壓與中西文間距：CSS 原生優先，附跨瀏覽器備援",
   "type": "module",
@@ -13,6 +13,7 @@
     "./zh-tw.css": "./src/zh-tw.css",
     "./optical.css": "./src/optical.css"
   },
+  "files": ["src", "demo/dist/index.html", "CHANGELOG.md"],
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:browser": "node test/run-browser.js",

@@ -1,10 +1,12 @@
 # CJ-Typo zh-TW
 
-台灣正體中文（橫排）的標點擠壓與中西文間距。CSS 原生優先，缺少支援時以標記補足。開發中，尚未發布。
+台灣正體中文（橫排）的標點擠壓與中西文間距。CSS 原生優先，缺少支援時以標記補足。目前為公開測試版，API 與規則仍可能調整，見[變更紀錄](CHANGELOG.md)。
 
 本目錄是在 [hiugiak/cj-typo](https://github.com/hiugiak/cj-typo)（MIT，Copyright (c) 2020 Zhou Xiaojie）的 Fork 上新寫的程式，上游的 `src/` 沒有更動。新增部分同樣採 MIT 授權。
 
 ## 使用
+
+從 [Releases](https://github.com/jeterchou/cj-typo-zh-tw/releases) 下載壓縮檔並解壓縮到專案中，不需要安裝其他套件。尚未發布到 npm。
 
 載入 `src/zh-tw.css`，頁面標示 `lang="zh-Hant"` 或 `lang="zh-TW"`，再選一種標記方式。
 
