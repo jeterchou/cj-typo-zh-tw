@@ -16,7 +16,7 @@ Full-width punctuation marks each take up one character width, so two in a row l
 
 - **Native CSS first.** With a supporting font, Chrome and Edge handle most punctuation themselves. Safari, Firefox and other cases fall back to inline markup.
 - **Made for Taiwan glyphs.** Commas and full stops sit in the centre of their box, so `。」` keeps its width, while `！「` and `」？` are adjusted.
-- **No font required.** No fonts are bundled, and the fallback does not need the `halt` OpenType feature.
+- **No font required.** The Taiwan version bundles no fonts, and the fallback does not need the `halt` OpenType feature.
 - **Reversible.** Running it twice gives the same result, and removing the markup restores the original HTML.
 
 ## Quick start
