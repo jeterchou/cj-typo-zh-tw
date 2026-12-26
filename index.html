@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>CJ-Typo zh-TW：台灣正體中文標點排版</title>
+<style>
+/* CJ-Typo zh-TW：標點擠壓與中西文間距。原生 CSS 優先。 */
+[lang]:lang(zh-Hant), [lang]:lang(zh-TW) {
+  text-spacing-trim: normal;
+  text-autospace: normal;
+}
+:is(code, kbd, pre, samp):is(:lang(zh-Hant), :lang(zh-TW)) {
+  text-spacing-trim: space-all;
+  text-autospace: no-autospace;
+}
+
+/* 備援：Safari、Firefox 沒有 text-spacing-trim，由標記過的前一字元收半個字寬。
+   調整放在前一字元的末側，換行後行首的開始括號仍維持全形，與原生行為相同。 */
+@supports not (text-spacing-trim: normal) {
+  .cjt-trim { --cjt-trim: .5em; }
+}
+/* 字型沒有 halt 時（例如部分系統字型），支援 text-spacing-trim 的瀏覽器也不會擠壓。
+   在容器加 data-cjt="marks" 會關閉原生擠壓，一律改用標記。markDom 會自動判斷。 */
+[data-cjt="marks"], [data-cjt="marks"] [lang] { text-spacing-trim: space-all; }
+[data-cjt="marks"] .cjt-trim { --cjt-trim: .5em; }
+
+/* ！？ 與括號相鄰：瀏覽器原生不處理，一律由標記調整。 */
+.cjt-trim-always { --cjt-trim: .5em; }
+
+.cjt { margin-inline-end: calc(0em - var(--cjt-trim, 0em) - var(--cjt-optical, 0em)); }
+
+/* 可選的光學校正：縮減單一括號外側的空白。這是視覺偏好，不是排版規範。
+   預設全部為 0；數值與字型有關，請依自己的字型設定，例如 :root { --cjt-optical-corner: .1em; }
+   需搭配 markHtml 或 markDom 的 optical: true。 */
+.cjt-optical-angle { --cjt-optical: var(--cjt-optical-angle, 0em); }
+.cjt-optical-corner { --cjt-optical: var(--cjt-optical-corner, 0em); }
+.cjt-optical-paren { --cjt-optical: var(--cjt-optical-paren, 0em); }
+.cjt-optical-pair { --cjt-optical: var(--cjt-optical-pair, 0em); }
+
+:root{color-scheme:light dark;--line:light-dark(#d5d5d0,#444);--accent:light-dark(#a33b1f,#f0967c)}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:2rem 1.25rem 4rem;max-width:72rem;font:17px/1.8 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:light-dark(#fbfbf8,#181817);color:light-dark(#222,#e8e8e3)}
+h1{font-size:1.7rem;line-height:1.4;margin:0 0 .5rem}h2{font-size:1.15rem;margin:2.5rem 0 .5rem}
+p{margin:.5rem 0}.note{font-size:.9rem;opacity:.8;max-width:40em}
+.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:1.5rem}
+.columns h3{font-size:.95rem;margin:0;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
+.off{text-spacing-trim:space-all;text-autospace:no-autospace}
+.wrap{border-inline-end:1px dashed var(--accent);max-width:100%}
+label{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}input[type=range]{flex:1 1 12rem;accent-color:var(--accent)}
+output{font-variant-numeric:tabular-nums;min-width:4em}
+.scroll{overflow-x:auto}table{border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:.35rem .9rem .35rem 0;text-align:start;white-space:nowrap}
+h3{font-size:1rem;margin:1.75rem 0 .25rem}
+.rules td{font-size:clamp(1.1rem,5.2vw,1.5rem)}.rules td,.rules th{padding-inline-end:clamp(.75rem,4vw,2rem)}
+mark{color:inherit;background:light-dark(#f6d9cf,#6b3425)}
+</style>
+<h1>台灣正體中文標點排版</h1>
+<p class="note">相鄰的全形標點會留下過多空白。本專案優先使用瀏覽器原生的 CSS，缺少支援時才以標記補足。</p>
+<p class="note" id="status" role="status"></p>
+
+<h2>同一段文字的比較</h2>
+<div class="columns">
+<section><h3>未調整</h3><div class="off" data-sample></div></section>
+<section><h3>只用瀏覽器原生 CSS</h3><div data-sample></div></section>
+<section><h3>CJ-Typo zh-TW</h3><div data-sample data-mark></div></section>
+</div>
+
+<h2>換行檢查</h2>
+<label for="width">行寬 <input id="width" type="range" min="6" max="36" value="18"><output for="width"></output></label>
+<div class="wrap" data-sample data-mark></div>
+
+<h2>光學校正（可選，預設關閉）</h2>
+<p class="note">縮減單一括號外側的空白。這是視覺偏好，不是排版規範；適合的數值會隨字型改變。</p>
+<label for="optical">縮減量 <input id="optical" type="range" min="0" max="0.4" step="0.01" value="0"><output for="optical"></output></label>
+<div id="optical-sample" data-sample></div>
+
+<h2>調整了哪些地方</h2>
+<p class="note">色塊是兩個相鄰標點合計佔的寬度。色塊變窄，就是收掉了中間多餘的空白。</p>
+<div class="scroll"><table class="rules">
+<thead><tr><th>調整前</th><th>調整後</th></tr></thead>
+<tbody id="changed"></tbody></table></div>
+<h3>維持不變</h3>
+<p class="note">台灣字形的句號、逗號、驚嘆號與問號都放在字框正中央。後面接下引號時，兩者之間沒有括號造成的大片空白，所以不收。</p>
+<div class="scroll"><table class="rules"><tbody id="kept"></tbody></table></div>
+
+<template id="sample"><p>店員問：「你讀過《河岸散步》（新版）嗎？」我說：「讀過，『渡船』那章最好。」</p><p>她笑了！「還有嗎？」書架上還有《山城》、《海風》，以及 2026 年出版的《雨季》。她點頭（像是早就知道），《海風》「值得再讀」。</p></template>
+<script type="module">
+// 相鄰標點的擠壓規則（台灣正體，橫排）。不依賴 DOM。
+// 依據：W3C《中文排版需求》連續標點擠壓，以及 CSS Text 4 的 text-spacing-trim: normal。
+// 點號（、。，．：；）在台灣字形中置中，後面接結束括號時不擠壓。
+
+const OPEN = new Set('「『《〈（【〔〖［｛｟〘〚');
+const CLOSE = new Set('」』》〉）】〕〗］｝｠〙〛');
+const CENTRED = new Set('、。，．：；·‧・\u3000');
+const EXCLAMATION = new Set('！？');
+const TEXT = /[\p{Script=Han}\p{Script=Bopomofo}\p{Script=Latin}\p{Nd}]/u;
+
+/** 這兩個相鄰字元是否要合計縮減半個字寬。 */
+function shouldTrim(first, second) {
+  if (!first || !second) return false;
+  if (OPEN.has(second)) return OPEN.has(first) || CLOSE.has(first) || CENTRED.has(first) || /\p{Ps}/u.test(first);
+  if (CLOSE.has(first)) return CLOSE.has(second) || CENTRED.has(second) || /\p{Pe}/u.test(second);
+  return false;
+}
+
+/**
+ * ！？ 與括號相鄰時，是否收掉括號外側的半個字寬：「！「」「」？」要收，「？」」不收（！？ 置中，中間沒有括號的空白）。
+ * 依據是《中文排版需求》「夾注符號與其他符號連續排列」的原則；瀏覽器原生不處理這一項。
+ */
+function shouldTrimExclamation(first, second) {
+  return (EXCLAMATION.has(first) && OPEN.has(second)) || (CLOSE.has(first) && EXCLAMATION.has(second));
+}
+
+const group = (bracket) => ('《》〈〉'.includes(bracket) ? 'angle' : '「」『』'.includes(bracket) ? 'corner' : 'paren');
+
+/** 可選的光學校正類別：單一括號外側（angle、corner、paren），或結束括號接開始括號（pair）。沒有則為空字串。 */
+function opticalGroup(first, second) {
+  if (!first || !second) return '';
+  if (CLOSE.has(first)) return OPEN.has(second) ? 'pair' : TEXT.test(second) ? group(first) : '';
+  return OPEN.has(second) && TEXT.test(first) ? group(second) : '';
+}
+
+/** 第一個字元需要的 class；不需要標記時為空字串。 */
+function markClass(first, second, { trim = true, exclamation = true, optical = false } = {}) {
+  const classes = [];
+  if (trim && shouldTrim(first, second)) classes.push('cjt-trim');
+  if (exclamation && shouldTrimExclamation(first, second)) classes.push('cjt-trim-always');
+  const kind = optical ? opticalGroup(first, second) : '';
+  if (kind) classes.push(`cjt-optical-${kind}`);
+  return classes.length ? `cjt ${classes.join(' ')}` : '';
+}
+
+/** 語言標籤是否屬於處理範圍；zh-Hant 也涵蓋 zh-Hant-TW。 */
+function matchesLang(tag, langs = ['zh-Hant', 'zh-TW']) {
+  const value = (tag ?? '').toLowerCase();
+  return langs.some((lang) => value === lang.toLowerCase() || value.startsWith(`${lang.toLowerCase()}-`));
+}
+
+// 瀏覽器使用：瀏覽器與字型已能原生擠壓時，只標記原生不處理的部分（！？ 與括號相鄰，以及光學校正）。
+// 不要用在由 React、Vue 等框架管理的節點；那些內容請改用 markHtml。
+
+
+const SKIP = 'code,kbd,math,pre,samp,script,select,style,svg,template,textarea,noscript,[data-cjt-skip],[contenteditable]';
+
+/** 這個元素目前的字型是否真的會原生擠壓。只看 CSS.supports 不夠：字型沒有 halt 時，瀏覽器不會擠壓。 */
+function trimsNatively(element) {
+  if (!CSS.supports('text-spacing-trim', 'normal')) return false;
+  const probe = document.createElement('span');
+  probe.textContent = '」「';
+  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;letter-spacing:0;text-spacing-trim:normal';
+  element.append(probe);
+  const trimmed = probe.getBoundingClientRect().width;
+  probe.style.setProperty('text-spacing-trim', 'space-all');
+  const full = probe.getBoundingClientRect().width;
+  probe.remove();
+  return full - trimmed > 25;
+}
+
+/** 移除 markDom 加上的標記，並合併被切開的文字節點。 */
+function unmarkDom(root) {
+  if (root.dataset.cjt === 'marks') delete root.dataset.cjt;
+  for (const span of root.querySelectorAll('span.cjt')) {
+    const parent = span.parentNode;
+    span.replaceWith(...span.childNodes);
+    parent.normalize();
+  }
+}
+
+/**
+ * 使用網頁字型時，請在 document.fonts.ready 之後呼叫；判斷以 root 的字型為準。
+ * @param {HTMLElement} root
+ * @param {{langs?: string[], exclamation?: boolean, optical?: boolean, force?: boolean, skip?: string}} [options] skip：另外要略過的選擇器
+ * @returns {number} 標記數量
+ */
+function markDom(root, options = {}) {
+  unmarkDom(root);
+  const native = !options.force && trimsNatively(root);
+  const skip = options.skip ? `${SKIP},${options.skip}` : SKIP;
+  const found = [];
+  let line = [];
+  const flush = () => {
+    for (let i = 0; i + 1 < line.length; i += 1) {
+      const cls = markClass(line[i].char, line[i + 1].char, { ...options, trim: !native });
+      if (cls) found.push({ ...line[i], cls });
+    }
+    line = [];
+  };
+  const walk = (node, on) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (!on) { if (node.data) flush(); return; }
+      let index = 0;
+      for (const char of node.data) { line.push({ node, index, char }); index += char.length; }
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE || node.localName === 'wbr') return;
+    const { display, position, float } = getComputedStyle(node);
+    if (display === 'none') return;
+    const inline = (display === 'inline' && position !== 'absolute' && position !== 'fixed' && float === 'none' && node.localName !== 'br'
+      && !/^(img|video|audio|canvas|iframe|object|embed|input|button)$/.test(node.localName)) || display === 'contents';
+    if (!inline || node.matches(skip)) flush();
+    if (node.matches(skip)) return;
+    const inner = node.hasAttribute('lang') ? matchesLang(node.lang, options.langs) : on;
+    for (const child of [...node.childNodes]) walk(child, inner);
+    if (!inline) flush();
+  };
+  if (root.closest(skip)) return 0;
+  if (!native) root.dataset.cjt = 'marks';
+  walk(root, matchesLang(root.closest('[lang]')?.lang, options.langs));
+  flush();
+  // 由後往前切，前面的位置才不會改變。
+  for (const { node, index, char, cls } of found.reverse()) {
+    const target = node.splitText(index);
+    target.splitText(char.length);
+    const span = document.createElement('span');
+    span.className = cls;
+    target.replaceWith(span);
+    span.append(target);
+  }
+  root.normalize();
+  return found.length;
+}
+
+const $ = (id) => document.getElementById(id);
+for (const box of document.querySelectorAll('[data-sample]')) box.append($('sample').content.cloneNode(true));
+const native = trimsNatively(document.body);
+const supported = CSS.supports('text-spacing-trim', 'normal');
+for (const box of document.querySelectorAll('[data-mark]')) markDom(box);
+$('status').textContent = `你的瀏覽器${supported ? '支援' : '不支援'}原生標點擠壓，${supported && !native ? '但目前的字型缺少所需功能，' : ''}因此使用${native ? '原生 CSS' : '標記備援'}；${CSS.supports('text-autospace', 'normal') ? '支援' : '不支援'}原生中西文間距。`;
+const bind = (id, apply) => { const input = $(id); const out = document.querySelector(`output[for=${id}]`); const run = () => { out.textContent = apply(input.value); }; input.addEventListener('input', run); run(); };
+bind('width', (v) => { document.querySelector('.wrap').style.width = `${v}em`; return `${v} 字`; });
+markDom($('optical-sample'), { optical: true });
+bind('optical', (v) => { for (const k of ['angle', 'corner', 'paren', 'pair']) $('optical-sample').style.setProperty(`--cjt-optical-${k}`, `${v}em`); return `${Number(v).toFixed(2)}em`; });
+const rows = (id, list) => {
+  for (const [before, pair, after] of list) {
+    const text = `${before}<mark>${pair}</mark>${after}`;
+    const row = $(id).insertRow();
+    row.innerHTML = `<td class="off">${text}</td><td>${text}</td>`;
+    markDom(row.cells[1]);
+  }
+};
+rows('changed', [['他說', '：「', '好'], ['「好', '」，', '他說'], ['附註', '（「', '山城'], ['《山城', '》《', '海風'], ['太好了', '！「', '走吧'], ['「好', '」？', '真的']]);
+rows('kept', [['走吧', '。」', '他說'], ['真的嗎', '？」', '他問']]);
+</script>
+</html>
