@@ -61,13 +61,17 @@
 
 ## 實測
 
-環境：Chromium 159、Firefox 162、WebKitGTK 2.52.6，字型為 Noto Sans TC 與 Noto Serif TC 2.x 完整字檔。數值是兩個標點合計的寬度（em）。WebKitGTK 與 Safari 共用排版引擎但文字處理不同，**尚未在實際的 Safari 上驗證**。
+環境：Chromium 159、Firefox 162、WebKitGTK 2.52.6，字型為 Noto Sans TC 與 Noto Serif TC 2.x 完整字檔。數值是兩個標點合計的寬度（em）。WebKitGTK 與 Safari 共用排版引擎但文字處理不同，Apple 平台另以 iPhone 實機確認，見下方；Safari App 本身尚未測試。
 
 | 組合 | Chromium 原生 | Firefox、WebKit 原生 | `margin` 備援 | `halt` 備援 |
 | --- | --- | --- | --- | --- |
 | `，「` `。《` `」，` `「『` `」』` `」「` | 1.50 | 2.00 | 1.50 | 1.50 |
 | `。」` | 2.00 | 2.00 | 2.00 | 2.00 |
 | `！「` `？」` | 2.00 | 2.00 | 2.00 | 2.00 |
+
+iPhone 實機（iOS 內嵌 WebKit，2026-12-26，系統字型）：`margin` 備援得到 1.50，`。」` 維持 2.00；`halt` 沒有作用，仍是 2.00；彎引號 `“‘` 原本只有 0.88em，縮減後會重疊。
+
+Chromium 159 搭配沒有 `halt` 的系統字型時，即使支援 `text-spacing-trim` 也不會擠壓，仍是 2.00。因此不能只用 `CSS.supports` 判斷是否需要備援。
 
 用任何瀏覽器開啟 [`measure.html`](measure.html) 可以重做這份量測。
 
@@ -101,10 +105,10 @@
 
 包含：
 
-1. `zh-tw.css`：以原生 `text-spacing-trim`、`text-autospace` 為主，備援樣式放在 `@supports not (text-spacing-trim: normal)` 內。
+1. `zh-tw.css`：以原生 `text-spacing-trim`、`text-autospace` 為主，備援樣式放在 `@supports not (text-spacing-trim: normal)` 內；字型沒有 `halt` 時可改為一律使用標記。
 2. 規則核心：輸入相鄰兩個字元，輸出是否擠壓，不依賴 DOM。
 3. HTML 標記：建置階段使用，可重複執行，也可完整還原；文字內容不變。
-4. DOM 標記：瀏覽器執行，只在缺少原生支援時啟動。
+4. DOM 標記：瀏覽器執行，實際量測後，只在沒有原生擠壓時啟動。
 5. 光學校正：獨立檔案，預設關閉，沒有內建的目標值。
 6. 測試：規則單元測試，以及 Chromium、Firefox、WebKit 的寬度與換行測試。
 
