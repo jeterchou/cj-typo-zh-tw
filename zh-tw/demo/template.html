@@ -57,10 +57,11 @@ mark{color:inherit;background:light-dark(#f6d9cf,#6b3425)}
 <label><input type="radio" name="view" value="1">原生 CSS</label>
 <label><input type="radio" name="view" value="2" checked>CJ-Typo</label>
 </fieldset>
+<p class="note" id="view-note" role="status"></p>
 <div class="panels"><div class="off" data-sample></div><div data-sample></div><div data-sample data-mark></div></div>
 </div>
 <div class="columns">
-<section><h3>未調整</h3><p class="note">每個標點都佔一個字寬</p><div class="off" data-sample></div></section>
+<section><h3>未調整</h3><p class="note" id="off-note">每個標點都佔一個字寬</p><div class="off" data-sample></div></section>
 <section><h3>只用瀏覽器原生 CSS</h3><p class="note" id="native-note"></p><div data-sample></div></section>
 <section><h3>CJ-Typo zh-TW</h3><p class="note" id="mark-note"></p><div data-sample data-mark></div></section>
 </div>
@@ -113,8 +114,9 @@ const refresh = () => {
   const native = trimsNatively(document.querySelector('.columns [data-sample]'));
   const supported = CSS.supports('text-spacing-trim', 'normal');
   $('status').textContent = `你的瀏覽器${supported ? '支援' : '不支援'}原生標點擠壓${supported && !native ? '，但目前的字型缺少所需功能' : ''}；${CSS.supports('text-autospace', 'normal') ? '支援' : '不支援'}原生中西文間距。`;
-  $('native-note').textContent = native ? '有效，但不處理 ！？ 與括號' : '目前沒有收窄標點';
+  $('native-note').textContent = native ? '有效，但不處理 ！？ 與括號' : `${supported ? '目前的字型缺少所需功能' : '這個瀏覽器不支援原生標點擠壓'}，標點和「未調整」相同`;
   $('mark-note').textContent = native ? '使用原生 CSS，！？ 與括號用標記' : '全部使用標記備援';
+  showView();
   showGap();
 };
 
@@ -146,9 +148,8 @@ bind('optical', (v) => {
 });
 $('reset').addEventListener('click', () => { $('optical').value = 0; $('optical').dispatchEvent(new Event('input')); $('optical').focus(); });
 
-const showView = () => { const now = document.querySelector('[name=view]:checked').value; [...document.querySelector('.panels').children].forEach((box, i) => box.classList.toggle('on', i === Number(now))); };
+const showView = () => { const now = document.querySelector('[name=view]:checked').value; [...document.querySelector('.panels').children].forEach((box, i) => box.classList.toggle('on', i === Number(now))); $('view-note').textContent = $(['off-note', 'native-note', 'mark-note'][now]).textContent; };
 $('views').addEventListener('change', showView);
-showView();
 
 // 選了才向 Google Fonts 下載，而且只下載這一頁範例用到的字。
 const loads = {};
