@@ -55,7 +55,7 @@ const output = markHtml(html);
 
 Add `data-cjt-skip` to an element to turn off everything there, including native trimming and spacing.
 
-Only content whose `lang` is `zh-Hant`, `zh-TW` or one of their subtags is processed. A page can mix fonts: `markDom` measures each one and uses markup only where native trimming does not work. Run it again after fonts load late or content changes.
+Only content whose `lang` is `zh-Hant`, `zh-TW` or one of their subtags is processed. A page can mix fonts: `markDom` measures each one and uses markup only where native trimming does not work. Run it again after fonts load late or content changes. Add `data-cjt-skip` to areas that React or Vue manages.
 
 If you use `markHtml` with system fonts, add `data-cjt="marks"` to `<html>`. Chrome and Edge can only trim natively when the font has `halt`, and some system fonts do not. The attribute also works on a single section.
 

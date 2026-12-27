@@ -7,6 +7,8 @@
 - `lang` 與 `data-cjt="marks"` 在同一個元素，或對有 `lang` 的元素使用 `markDom(element, { force: true })` 時，Chrome 與 Edge 會重複收窄，兩個標點合計只剩 1 個字寬。現在恢復為 1.5 個字寬。Safari 與 Firefox 不受影響。
 - 同一個容器混用不同字型時，`markDom` 改為依每組標點實際使用的字型判斷，不再漏收或重複收窄。
 - `data-cjt-skip` 現在也會關閉原生擠壓與中西文間距，與說明一致。先前只略過標記。
+- `markDom` 與 `unmarkDom` 不再改動沒有標記的節點。先前會合併整個範圍的文字節點，即使加了 `data-cjt-skip`，範圍內的 Vue、React 元件仍可能更新失敗。
+- CodeMirror、Ace、Monaco 編輯器預設略過；`markHtml` 也會略過 `contenteditable`。
 - 隱藏中的區塊（例如分頁）也能正確判斷字型。
 
 調整

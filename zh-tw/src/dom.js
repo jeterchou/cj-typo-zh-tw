@@ -2,7 +2,7 @@
 // 不要用在由 React、Vue 等框架管理的節點；那些內容請改用 markHtml。
 import { markClass, matchesLang, shouldTrim, trimsSecond } from './rules.js';
 
-const SKIP = 'code,kbd,math,pre,samp,script,select,style,svg,template,textarea,noscript,[data-cjt-skip],[contenteditable]';
+const SKIP = 'code,kbd,math,pre,samp,script,select,style,svg,template,textarea,noscript,[data-cjt-skip],[contenteditable],.ace_editor,.CodeMirror,.monaco-editor';
 
 // 會影響「用哪個字型、字型功能是否開啟」的屬性。字級不影響，量測時固定為 100px。
 const FONT = ['font-family', 'font-weight', 'font-style', 'font-stretch', 'font-size-adjust', 'font-synthesis', 'font-optical-sizing',
@@ -44,13 +44,25 @@ export function trimsNatively(element) {
   return supported() && measure([query(element, '」「')])[0];
 }
 
+// markDom 建立的 span，以及切開後新增的文字節點；還原時只合併這些節點。
+const OWN = new WeakSet();
+
 /** 移除 markDom 加上的標記，並合併被切開的文字節點。 */
 export function unmarkDom(root) {
   for (const box of [root, ...root.querySelectorAll('[data-cjt="auto"]')]) if (box.dataset.cjt === 'auto') delete box.dataset.cjt;
   for (const span of root.querySelectorAll('span.cjt')) {
-    const parent = span.parentNode;
+    if (span.isContentEditable && !root.isContentEditable) continue; // 編輯器中的內容不更動
+    const text = span.firstChild;
+    const next = span.nextSibling;
+    const known = OWN.has(span);
     span.replaceWith(...span.childNodes);
-    parent.normalize();
+    if (text?.nodeType !== Node.TEXT_NODE) continue;
+    // 只合併切開過的文字節點。不使用 normalize()：它會一併移除框架放置的空白節點，造成後續更新失敗。
+    const joins = (node) => node?.nodeType === Node.TEXT_NODE && node.data !== '';
+    const before = text.previousSibling;
+    let head = text;
+    if (joins(before) && (!known || OWN.has(text))) { before.appendData(text.data); text.remove(); head = before; }
+    if (joins(next) && head.nextSibling === next && (!known || OWN.has(next))) { head.appendData(next.data); next.remove(); }
   }
 }
 
@@ -137,13 +149,14 @@ export function markDom(root, options = {}) {
   }
   // 由後往前切，前面的位置才不會改變。
   for (const { node, index, char, cls } of found.reverse()) {
-    const target = node.splitText(index);
-    target.splitText(char.length);
+    const target = index ? node.splitText(index) : node;
+    if (index) OWN.add(target);
+    if (target.length > char.length) OWN.add(target.splitText(char.length));
     const span = document.createElement('span');
+    OWN.add(span);
     span.className = cls;
     target.replaceWith(span);
     span.append(target);
   }
-  root.normalize();
   return found.length;
 }

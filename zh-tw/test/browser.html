@@ -115,6 +115,20 @@ async function regions(native) {
     check(put(html), 'skip 原生', raw); check(put(markHtml(html)), 'skip markHtml', raw);
     box = put(html); equal(markDom(box, { force: true }), 0, 'skip markDom 標記數'); check(box, 'skip markDom', raw);
   }
+  // 框架管理的節點：空白的錨點與相鄰的文字節點都要保留，還原後是原本的節點。
+  for (const skip of [true, false]) {
+    box = put(`<div ${lang}><p>前：「一」</p><div${skip ? ' data-cjt-skip' : ''}></div></div>`);
+    const nodes = ['', '共', '2', '項：', '「好」，', ''].map((data) => document.createTextNode(data));
+    box.lastElementChild.append(...nodes);
+    const intact = () => nodes.length === box.lastElementChild.childNodes.length && nodes.every((node, i) => box.lastElementChild.childNodes[i] === node && node.data === ['', '共', '2', '項：', '「好」，', ''][i]);
+    markDom(box, { force: true }); markDom(box, { force: true });
+    equal(box.querySelectorAll('.cjt').length, skip ? 1 : 3, `框架節點標記數 ${skip}`);
+    if (skip) equal(intact(), true, '略過的框架節點維持原樣');
+    unmarkDom(box); equal(intact(), true, `框架節點還原 ${skip}`);
+  }
+  // 編輯器：不加標記，也不更動編輯器裡既有的內容。
+  box = put(`<div ${lang}><textarea>${TEXT}</textarea><div contenteditable>${TEXT}<span class="cjt cjt-trim">：</span>「</div><div class="ace_editor">${TEXT}</div><div class="monaco-editor">${TEXT}</div><div class="CodeMirror">${TEXT}</div></div>`);
+  const editor = box.innerHTML; equal(markDom(box, { force: true }), 0, '編輯器標記數'); unmarkDom(box); equal(box.innerHTML, editor, '編輯器內容不變');
   // 語言：只有 zh-Hant、zh-TW 及其子標籤會標記。
   for (const [code, on] of [['zh-TW', true], ['zh-Hant-TW', true], ['en', false], ['ja', false], ['', false]]) {
     box = put(`<p lang="${code}" style="font-family:Probe">${TEXT}</p>`); equal(markDom(box, { force: true }) > 0, on, `lang ${code}`);

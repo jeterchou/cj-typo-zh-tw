@@ -55,7 +55,7 @@ export function markHtml(html, options = {}) {
     const next = {
       name,
       on: lang === null ? state.on : matchesLang(lang, options.langs),
-      skip: state.skip || SKIP.has(name) || attribute(part, 'data-cjt-skip') !== null || Boolean(options.skip?.(part)),
+      skip: state.skip || SKIP.has(name) || attribute(part, 'data-cjt-skip') !== null || attribute(part, 'contenteditable') !== null || Boolean(options.skip?.(part)),
     };
     next.inline = INLINE.has(name) && next.on === state.on && next.skip === state.skip;
     if (!next.inline) flush();

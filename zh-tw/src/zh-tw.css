@@ -4,9 +4,9 @@
   text-spacing-trim: normal;
   text-autospace: normal;
 }
-/* 程式碼與 data-cjt-skip 不調整，內層另外標示 lang 的元素也一樣。 */
-:is(code, kbd, pre, samp, [data-cjt-skip]):is(:lang(zh-Hant), :lang(zh-TW)),
-:is(code, kbd, pre, samp, [data-cjt-skip]) [lang]:is(:lang(zh-Hant), :lang(zh-TW)) {
+/* 程式碼、程式碼編輯器與 data-cjt-skip 不調整，內層另外標示 lang 的元素也一樣。 */
+:is(code, kbd, pre, samp, [data-cjt-skip], .ace_editor, .CodeMirror, .monaco-editor):is(:lang(zh-Hant), :lang(zh-TW)),
+:is(code, kbd, pre, samp, [data-cjt-skip], .ace_editor, .CodeMirror, .monaco-editor) [lang]:is(:lang(zh-Hant), :lang(zh-TW)) {
   text-spacing-trim: space-all;
   text-autospace: no-autospace;
 }

@@ -35,11 +35,11 @@ document.fonts.ready.then(() => markDom(document.body)); // 已能原生擠壓�
 | `optical` | 加上光學校正標記，預設 `false` |
 | `force` | 只有 `markDom`：一律使用標記，不採用原生擠壓 |
 
-元素加上 `data-cjt-skip` 可完全略過，原生擠壓、中西文間距與標記都不套用。`skip` 選項只略過標記，要連原生 CSS 一起關閉，請使用 `data-cjt-skip`。`code`、`kbd`、`pre`、`samp` 也完全略過；`svg`、`textarea` 等內容不加標記。
+元素加上 `data-cjt-skip` 可完全略過，原生擠壓、中西文間距與標記都不套用。`skip` 選項只略過標記，要連原生 CSS 一起關閉，請使用 `data-cjt-skip`。`code`、`kbd`、`pre`、`samp` 也完全略過；CodeMirror、Ace、Monaco 編輯器也是。`svg`、`textarea`、`contenteditable` 等內容不加標記。
 
 ### 語言標籤
 
-只有 `lang` 為 `zh-Hant`、`zh-TW` 或其子標籤（例如 `zh-Hant-TW`）的內容會處理。沒有 `lang`，或模板預設成 `lang="en"` 的頁面不會有任何變化，請先修正 `<html lang>`。文章中的外文段落另外標示 `lang`，就不會被當成中文處理。
+只有 `lang` 為 `zh-Hant`、`zh-TW` 或其子標籤（例如 `zh-Hant-TW`）的內容會處理。沒有 `lang`，或模板預設成 `lang="en"` 的頁面，請先修正 `<html lang>`：本專案不會處理這些內容，瀏覽器也可能選用日文或簡體字形，把 `。」` 誤縮成 1.5 個字寬。文章中的外文段落另外標示 `lang`，就不會被當成中文處理。
 
 ### 字型沒有 `halt` 時
 
@@ -69,7 +69,7 @@ Chrome 與 Edge 需要字型的 `halt` 功能才能原生擠壓，部分系統�
 ## 已知限制
 
 - 只支援橫排。
-- `markDom` 會加入 `span`，不適合由 React、Vue 等框架管理的節點。
+- `markDom` 會加入 `span`，不適合由 React、Vue 等框架管理的節點。請只對文章容器執行，或在框架的掛載點加上 `data-cjt-skip`；框架的內容可以先用 `markHtml` 處理，再以 HTML 輸出。
 - `markHtml` 需要標籤成對的 HTML。
 - WebKit 若剛好在 `，「` 之間換行，行尾的逗號可能超出約 0.09em。
 
