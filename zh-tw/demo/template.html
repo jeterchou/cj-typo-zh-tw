@@ -7,7 +7,7 @@
 /*{{css}}*/
 /* 授權全文見 demo/serif-OFL.txt。主標、主視覺與引文用到的字，取自 Noto Serif TC（© 2017-2024 Adobe，SIL Open Font License 1.1）。直接附在頁面內，不必連線。 */
 @font-face{font-family:"Specimen Serif";src:url(data:font/woff2;base64,{{serif}}) format("woff2")}
-:root{color-scheme:light dark;--paper:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f0f0f0);--grey:light-dark(#666,#a3a3a3);--rule:light-dark(#d4d4d4,#3a3a3a);--cut:light-dark(#d40094,#ff47c2);--near:.4rem;--para:clamp(1.1rem,1.6vw,1.5rem);--group:clamp(2.25rem,3.4vw,3.25rem);--chapter:clamp(4.25rem,8.5vw,8rem);--edge:clamp(20px,4vw,72px);--gap:clamp(20px,2.2vw,40px);--sans:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;--song:"Songti TC","PMingLiU","Noto Serif CJK TC","Source Han Serif TC",var(--sans);--serif:"Specimen Serif","Songti TC","Noto Serif CJK TC",var(--sans)}
+:root{color-scheme:light dark;--paper:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f0f0f0);--grey:light-dark(#666,#a3a3a3);--rule:light-dark(#d4d4d4,#3a3a3a);--cut:light-dark(#d40094,#ff47c2);--tint:light-dark(#d400942e,#ff47c24d);--near:.4rem;--para:clamp(1.1rem,1.6vw,1.5rem);--group:clamp(2.25rem,3.4vw,3.25rem);--chapter:clamp(4.25rem,8.5vw,8rem);--edge:clamp(20px,4vw,72px);--gap:clamp(20px,2.2vw,40px);--sans:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;--song:"Songti TC","PMingLiU","Noto Serif CJK TC","Source Han Serif TC",var(--sans);--serif:"Specimen Serif","Songti TC","Noto Serif CJK TC",var(--sans)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -65,11 +65,12 @@ input[type=range]::-moz-range-thumb{width:5px;height:1.4rem;background:var(--ink
 select{appearance:none;font:inherit;font-size:1rem;color:inherit;background:linear-gradient(45deg,#0000 50%,var(--ink) 50%) right .35rem center/.35rem .35rem no-repeat,linear-gradient(135deg,var(--ink) 50%,#0000 50%) right 0 center/.35rem .35rem no-repeat;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:0 1.5rem 0 0;height:2.4rem;width:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:.6rem 0;margin-inline-end:1.25rem;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;cursor:pointer}button:disabled{color:var(--grey);text-decoration:none;cursor:default}
 
-/* 逐組標點 */
-.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(9.5rem,30%)),1fr));gap:1.75rem var(--gap);font:clamp(1.3rem,2.7vw,2.35rem)/1.45 var(--sample,var(--sans))}
-.pairs p{white-space:nowrap}.pairs>div{position:relative}mark{position:relative;color:inherit;background:none;outline:1px solid var(--rule);outline-offset:-1px}mark b.cut{z-index:-1;top:0;bottom:0}.pairs>div,.word>span{isolation:isolate}
+/* 逐組標點：左右並列，色塊是兩個相鄰標點的整個字框。 */
+.rules{width:auto;justify-self:start}.rules th{font-size:.9375rem;color:var(--ink)}.rules td:first-child{min-width:calc(7em + clamp(.75rem,4vw,2rem))}.rules td{font:clamp(1.1rem,5.2vw,1.5rem)/1.8 var(--sample,var(--sans))}.rules td,.rules th{white-space:nowrap;padding:.35rem clamp(.75rem,4vw,2rem) .35rem 0}.rules :is(td,th):last-child{padding-inline-end:0}
+mark{color:inherit;background:var(--tint)}
 .zoom{display:grid;gap:var(--group) calc(var(--gap)*1.5)}
-.word{font:clamp(2.5rem,5.4vw,4.5rem)/1.3 var(--sample,var(--sans));white-space:nowrap}.word>span{display:block;position:relative}.word b.cut{z-index:-1;top:.15em;height:1em}
+.zoom>div{container-type:inline-size}
+.word{display:grid;grid-template-columns:auto 1fr;gap:0 1.25rem;align-items:center}.word dt{font:.875rem/1.75 var(--sans);color:var(--grey)}.word dd{font:min(4.5rem,(100cqi - 4.75rem)/6)/1.4 var(--sample,var(--sans));white-space:nowrap}
 pre{margin:0;padding:1rem 0;border-block:1px solid var(--rule);font:.875rem/1.8 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;user-select:all;tab-size:2}
 code{font:.92em/1 ui-monospace,Menlo,Consolas,monospace}
 dl.layers{display:grid;gap:var(--para)}
@@ -81,6 +82,7 @@ ol{margin:0;padding-inline-start:1.4em}ol li+li{margin-top:.5rem}
 @media (min-width:56rem){
 .row{grid-template-columns:repeat(4,minmax(0,1fr))}.row>:last-child{grid-column:2/-1}.row>h2:first-child,.row>.side{grid-column:1}
 .side{position:sticky;top:1.5rem;align-self:start}.switch{display:none}h1{font-size:min(4.5vw,4.6rem);line-height:1.22}h1 span{display:block}.say{margin-top:1.1rem}.env{grid-template-columns:repeat(2,minmax(0,1fr))}.env h3{grid-column:1/-1}.env dl{margin:0}
+.rules td{font-size:clamp(1.5rem,2.7vw,2.35rem)}.rules td,.rules th{padding-inline-end:clamp(2rem,4vw,4rem)}.rules td:first-child{min-width:calc(7em + clamp(2rem,4vw,4rem))}
 .columns,.zoom{grid-template-columns:repeat(2,minmax(0,1fr))}
 dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 #fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#fonts label{justify-self:start;padding:.4rem 0}}
@@ -143,19 +145,19 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 
 <section class="row"><h2>縮減與保留</h2><div class="stack">
 <p class="lead" data-mark data-serif>開始括號的左半、結束括號的右半都是空白。與其他標點相鄰時，這段空白會和旁邊的留白相加，因此縮減半個字寬。</p>
-<p class="small">上行為調整前，下行為調整後。<i class="key box"></i>灰框是兩個標點合計的字框寬度，<i class="key"></i>洋紅是縮減的留白。沒有洋紅，表示寬度沒有改變。</p>
-<div class="pairs" id="changed"></div>
+<p class="small">色塊標示兩個相鄰標點合計的寬度。色塊變窄，表示標點之間的留白已縮減。</p>
+<table class="rules"><thead><tr><th>調整前</th><th>調整後</th></tr></thead><tbody id="changed"></tbody></table>
 <h3>維持原寬</h3>
 <p class="text" data-mark>台灣字形的句號、逗號、驚嘆號與問號位於字框正中。後面接下引號時，兩者之間沒有括號外側的半格空白，因此維持原寬。</p>
-<div class="pairs" id="kept"></div>
+<table class="rules"><thead><tr><th>調整前</th><th>調整後</th></tr></thead><tbody id="kept"></tbody></table>
 <h3>彎引號</h3>
 <p class="text" data-mark>許多字型的彎引號不到一個字寬，再縮減會重疊，因此套件不處理。若字型的彎引號是全形，Chrome 與 Edge 的原生功能仍可能縮減，結果因瀏覽器與字型而異。</p>
-<div class="pairs" id="curly"></div>
+<table class="rules"><thead><tr><th>調整前</th><th>調整後</th></tr></thead><tbody id="curly"></tbody></table>
 </div></section>
 
 <section class="row"><h2>光學校正</h2><div class="stack">
 <p class="lead" data-mark data-serif>括號與文字相鄰時，外側仍有留白。光學校正可以再縮減這段距離，縮減多少依字型與版面判斷，不屬於排版規範。</p>
-<p class="text" data-mark>上行為校正前，下行套用目前的數值，洋紅是縮減的留白。預設為 0，不提供建議值。四組數值分開設定，並同步套用到「同一段文字」的光學校正版本。</p>
+<p class="text" data-mark>預設為 0，不提供建議值。四組數值分開設定，並同步套用到「同一段文字」的光學校正版本。</p>
 <div class="zoom" id="optical"></div>
 <p class="small">滑桿數值是縮減量，不是剩餘距離。間隙依目前的瀏覽器與字型量測，不含字距；無法可靠量測時不提供數字。</p>
 <div data-sample data-mark data-optical></div>
@@ -223,11 +225,11 @@ showText();
 
 // 四種括號各自的光學校正：名稱、變數、示範文字，以及要量空隙的兩個字。
 const GROUPS = [['書名號', 'angle', '讀《山》了', '讀《'], ['直角引號', 'corner', '說「好」了', '說「'], ['圓括號', 'paren', '見（附）了', '見（'], ['相鄰括號', 'pair', '《山》「好」', '》「']];
-for (const [name, key, word] of GROUPS) $('optical').insertAdjacentHTML('beforeend', `<div><div class="word"><span data-mark>${word}</span><span data-mark data-optical>${word}</span></div><label class="slide ui"><span>${name}</span><output for="${key}"></output><input id="${key}" type="range" min="0" max="0.4" step="0.01" value="0"></label><p class="small" id="${key}-gap"></p></div>`);
+for (const [name, key, word] of GROUPS) $('optical').insertAdjacentHTML('beforeend', `<div><dl class="word"><dt>校正前</dt><dd data-mark>${word}</dd><dt>校正後</dt><dd data-mark data-optical>${word}</dd></dl><label class="slide ui"><span>${name}</span><output for="${key}"></output><input id="${key}" type="range" min="0" max="0.4" step="0.01" value="0"></label><p class="small" id="${key}-gap"></p></div>`);
 const rows = (id, list) => {
   for (const [before, pair, after] of list) {
     const text = `${before}<mark>${pair}</mark>${after}`;
-    $(id).insertAdjacentHTML('beforeend', `<div><p class="off">${text}</p><p data-mark>${text}</p></div>`);
+    $(id).insertAdjacentHTML('beforeend', `<tr><td class="off">${text}</td><td data-mark>${text}</td></tr>`);
   }
 };
 rows('changed', [['他說', '：「', '好'], ['「好', '」，', '他說'], ['附註', '（「', '山城'], ['《山城', '》《', '海風'], ['太好了', '！「', '走吧'], ['「好', '」？', '真的']]);
@@ -262,7 +264,6 @@ const refresh = () => {
   inks = {};
   showGap();
   drawHero();
-  drawPairs();
 };
 
 // 相鄰兩字之間看得到的空隙：兩個字框內的空白，加上畫面上這兩字實際佔的寬度與原本字寬的差。
@@ -333,7 +334,6 @@ const showOptical = () => {
   $('optical-note').textContent = off ? '四組數值都是 0，結果與 CJ-Typo zh-TW 相同。' : GROUPS.filter(([, key]) => Number($(key).value)).map(([name, key]) => `${name} ${$(key).value}em`).join('、');
   $('reset').disabled = off;
   showGap();
-  drawOptical();
   showView();
 };
 
@@ -375,39 +375,7 @@ const drawHero = () => {
   $('hero').setAttribute('aria-label', `「山」，「海」的寬度比較：未調整 ${$('wide').textContent}，CJ-Typo zh-TW ${$('tight').textContent}。洋紅色標示縮減的留白，灰線標示每個字的字框。`);
 };
 
-// 逐組標點與光學校正也用同一種標示：洋紅的寬度是上下兩行實測的差，沒有差就不畫。
-const lefts = (box) => {
-  const list = []; const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
-  let end = 0;
-  for (let node; (node = walker.nextNode());) for (let i = 0; i < node.length; i += 1) { const range = document.createRange(); range.setStart(node, i); range.setEnd(node, i + 1); const { left, right } = range.getBoundingClientRect(); list.push(left); end = right; }
-  return [...list, end];
-};
-const cutAt = (box, x, width) => {
-  if (width < 0.5) return;
-  const node = document.createElement('b');
-  node.className = 'cut';
-  node.style.cssText = `left:${x - box.getBoundingClientRect().left}px;width:${width}px`;
-  box.append(node);
-};
-const drawPairs = () => each('.pairs>div', (item) => {
-  const [before, after] = item.querySelectorAll('mark');
-  before.querySelectorAll('b').forEach((node) => node.remove());
-  const width = before.getBoundingClientRect().width - after.getBoundingClientRect().width;
-  const [, middle] = lefts(before);
-  cutAt(before, trimsSecond(before.textContent[1]) ? middle : middle - width, width);
-});
-const drawOptical = () => each('.word', (word) => {
-  const [before, after] = word.children;
-  before.querySelectorAll('b').forEach((node) => node.remove());
-  const [a, b] = [before, after].map(lefts);
-  const chars = [...before.textContent];
-  for (let i = 0; i < chars.length - 1; i += 1) {
-    const width = a[i + 1] - a[i] - (b[i + 1] - b[i]);
-    // 結束括號的留白在它的右側，開始括號的留白在它的左側。
-    cutAt(before, '》」）'.includes(chars[i]) ? a[i + 1] - width : a[i + 1], width);
-  }
-});
-new ResizeObserver(() => { drawHero(); drawPairs(); drawOptical(); }).observe(document.querySelector('.hero'));
+new ResizeObserver(drawHero).observe(document.querySelector('.hero'));
 
 const showView = () => { const now = document.querySelector('[name=view]:checked').value; [...document.querySelector('.panels').children].forEach((box, i) => box.classList.toggle('on', i === Number(now))); $('view-note').textContent = $(['off-note', 'native-note', 'mark-note', 'optical-note'][now]).textContent; };
 const root = document.body.style;
@@ -467,7 +435,7 @@ const showFont = async () => {
 };
 $('fonts').addEventListener('change', showFont);
 showFont();
-// 附在頁面內的明體解碼完成後，再量一次格線與標點。
+// 附在頁面內的明體解碼完成後，再量一次格線。
 document.fonts.ready.then(refresh);
 </script>
 </html>
