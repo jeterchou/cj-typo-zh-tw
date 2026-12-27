@@ -19,7 +19,7 @@ test('！？ 與括號相鄰', () => {
   assert.equal(brief('好！「走」？', { lang: 'zh-TW', exclamation: false }), '好！「走」？');
 });
 
-test('光學校正分類', () => {
+test('視覺校正分類', () => {
   assert.deepEqual(['》文', '文「', '）A', '」《', '。」', '，「', '」！'].map((p) => opticalGroup(...p)), ['angle', 'corner', 'paren', 'pair', '', '', '']);
 });
 
@@ -45,7 +45,7 @@ test('不更動程式碼、屬性、字元實體、其他語言與指定略過�
   assert.equal(brief('<html lang="en"><body><p>，「</p><p lang=zh-TW>，「</p></body></html>', {}), '<html lang="en"><body><p>，「</p><p lang=zh-TW>[，-]「</p></body></html>');
 });
 
-test('光學校正預設關閉', () => {
+test('視覺校正預設關閉', () => {
   assert.equal(brief('甲「乙」丙'), '甲「乙」丙');
   assert.equal(brief('甲「乙」《丙', { lang: 'zh-TW', optical: true }), '[甲corner]「乙[」- pair]《丙');
 });

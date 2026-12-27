@@ -182,12 +182,12 @@ window.run = async () => {
     equal(at[i].line, 1, `換行 ${text}`); equal(at[i + 1].left, 1, `行首括號 ${text}`);
   }
 
-  // 光學校正：未設定時不變；設定後只加上設定值。
-  equal(em(mark('台「台」台', { optical: true })), 5, '光學校正預設');
+  // 視覺校正：未設定時不變；設定後只加上設定值。
+  equal(em(mark('台「台」台', { optical: true })), 5, '視覺校正預設');
   stage.style.setProperty('--cjt-optical-corner', '.1em');
-  equal(em(mark('台「台」台', { optical: true })), 4.8, '光學校正 0.1em');
+  equal(em(mark('台「台」台', { optical: true })), 4.8, '視覺校正 0.1em');
   stage.style.setProperty('--cjt-optical-pair', '.1em');
-  equal(em(mark('台」「台', { optical: true })), 3.4, '光學校正加擠壓');
+  equal(em(mark('台」「台', { optical: true })), 3.4, '視覺校正加擠壓');
   stage.removeAttribute('style'); stage.style.fontFamily = 'Probe';
 
   // DOM 標記

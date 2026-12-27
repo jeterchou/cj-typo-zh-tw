@@ -1,4 +1,4 @@
-// 瀏覽器使用：瀏覽器與字型已能原生擠壓時，只標記原生不處理的部分（！？ 與括號相鄰，以及光學校正）。
+// 瀏覽器使用：瀏覽器與字型已能原生擠壓時，只標記原生不處理的部分（！？ 與括號相鄰，以及視覺校正）。
 // 不要用在由 React、Vue 等框架管理的節點；那些內容請改用 markHtml。
 import { markClass, matchesLang, shouldTrim, trimsSecond } from './rules.js';
 

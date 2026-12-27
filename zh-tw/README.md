@@ -32,7 +32,7 @@ document.fonts.ready.then(() => markDom(document.body)); // 已能原生擠壓�
 | `lang` | 只有 `markHtml`：片段沒有 `lang` 屬性時的語言 |
 | `skip` | 額外略過標記的內容；`markHtml` 為函式，`markDom` 為選擇器。不影響原生 CSS |
 | `exclamation` | 調整 `！？` 與括號相鄰的空白，預設 `true` |
-| `optical` | 加上光學校正標記，預設 `false` |
+| `optical` | 加上視覺校正標記，預設 `false` |
 | `force` | 只有 `markDom`：一律使用標記，不採用原生擠壓 |
 
 元素加上 `data-cjt-skip` 可完全略過，原生擠壓、中西文間距與標記都不套用。`skip` 選項只略過標記，要連原生 CSS 一起關閉，請使用 `data-cjt-skip`。`code`、`kbd`、`pre`、`samp` 也完全略過；CodeMirror、Ace、Monaco 編輯器也是。`svg`、`textarea`、`contenteditable` 等內容不加標記。
@@ -62,7 +62,7 @@ Chrome 與 Edge 需要字型的 `halt` 功能才能原生擠壓，部分系統�
 
 彎引號在許多字型中是比例寬，縮減會造成重疊，因此標記不處理。字型把彎引號做成全形時，Chrome 與 Edge 的原生擠壓仍可能縮減，結果會與 Safari、Firefox 不同。
 
-## 光學校正
+## 視覺校正
 
 單一括號外側的空白，例如 `文「`，規範沒有要求縮減。想調整時載入 `src/optical.css`、開啟 `optical: true`，並依自己的字型設定 `--cjt-optical-angle`、`--cjt-optical-corner`、`--cjt-optical-paren`、`--cjt-optical-pair`。預設全部為 0，本專案不提供建議值。
 
