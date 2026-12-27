@@ -5,117 +5,120 @@
 <title>CJ-Typo zh-TW：台灣正體中文標點排版</title>
 <style>
 /*{{css}}*/
-:root{color-scheme:light dark;--paper:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f0f0f0);--grey:light-dark(#666,#a3a3a3);--rule:light-dark(#d4d4d4,#3a3a3a);--tint:light-dark(#dedede,#3d3d3d);--edge:clamp(20px,4vw,72px);--gap:clamp(20px,2.2vw,40px);--sans:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;--system:var(--sans);--serif:"Noto Serif TC","Songti TC","PMingLiU",serif}
+/* 授權全文見 demo/serif-OFL.txt。主標、主視覺與引文用到的字，取自 Noto Serif TC（© 2017-2024 Adobe，SIL Open Font License 1.1）。直接附在頁面內，不必連線。 */
+@font-face{font-family:"Specimen Serif";src:url(data:font/woff2;base64,{{serif}}) format("woff2")}
+:root{color-scheme:light dark;--paper:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f0f0f0);--grey:light-dark(#666,#a3a3a3);--rule:light-dark(#d4d4d4,#3a3a3a);--tint:light-dark(#dedede,#3d3d3d);--edge:clamp(20px,4vw,72px);--gap:clamp(20px,2.2vw,40px);--sans:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;--song:"Songti TC","PMingLiU","Noto Serif CJK TC","Source Han Serif TC",var(--sans);--serif:"Specimen Serif","Songti TC","Noto Serif CJK TC",var(--sans)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0 auto;padding:0 var(--edge) 4rem;max-width:100rem;background:var(--paper);color:var(--ink);font:1.0625rem/1.9 var(--serif);overflow-x:clip;font-synthesis:none}
+body{margin:0 auto;padding:0 var(--edge) 4rem;max-width:100rem;background:var(--paper);color:var(--ink);font:1rem/1.85 var(--sans);overflow-x:clip}
 h1,h2,h3,p,dl,dd,figure{margin:0;font-weight:400}
-h1{margin-top:clamp(.75rem,2.6vw,2.5rem);font-size:clamp(1.9rem,4.6vw,4.25rem);line-height:1.3;text-wrap:balance}
-h2{font-size:clamp(1.6rem,2.3vw,2.125rem);line-height:1.35}
-h3{font-size:1.1875rem;line-height:1.6}
+h1{font:clamp(1.85rem,3.35vw,3.6rem)/1.32 var(--serif);text-wrap:balance}
+h2{font-size:clamp(1.375rem,1.75vw,1.625rem);line-height:1.4;font-weight:600}
+h3,dt{font-size:1.0625rem;line-height:1.6;font-weight:600}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.3em}a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+p:empty{display:none}
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .keep{white-space:nowrap}
 .small,.ui{font:.875rem/1.75 var(--sans)}.small{color:var(--grey);max-width:44em}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 2rem;padding:1.6rem 0;font:.9375rem/1.6 var(--sans)}
 header nav{display:flex;gap:1.5rem}header span{color:var(--grey);margin-inline-start:.6em}
 /* 每一節：左欄標題，右欄內容。 */
 .row{display:grid;gap:1.25rem var(--gap);margin-top:clamp(5rem,10vw,9rem)}
-.stack{display:grid;gap:1.5rem;align-content:start}
+.stack{display:grid;gap:1.5rem;align-content:start}#verdict{margin-inline-start:.75em}
 .lead,.text{text-wrap:pretty}
-.lead{font-size:clamp(1.1875rem,1.75vw,1.5rem);line-height:1.85;max-width:27em}
+.lead{font-family:var(--serif);font-size:clamp(1.1875rem,1.75vw,1.5rem);line-height:1.85;max-width:27em}
 .text{max-width:38em}
 
 /* 主視覺：放大的同一句話，格線是頁面量到的實際字寬。 */
-.hero{container-type:inline-size;margin-top:clamp(1.5rem,3vw,3rem)}
-.line{position:relative;font-size:calc(100cqi/7);line-height:1.12;white-space:nowrap;font-family:var(--sample,var(--serif))}
+.top{margin-top:clamp(.5rem,1.4vw,1.5rem)}#compare{position:relative;margin-top:clamp(1.5rem,2.8vw,3rem)}
+.hero{container-type:inline-size}
+.line{position:relative;font-size:calc(100cqi/7);line-height:1.12;white-space:nowrap;font-family:var(--serif)}
 .line>span{position:relative;z-index:1}
 .line i{position:absolute;border:0 solid var(--rule);border-width:1px 1px 1px 0}.line i:first-of-type{border-left-width:1px}
 .line b{position:absolute;background:var(--tint)}
-.hero figcaption{display:flex;flex-wrap:wrap;gap:0 2rem;margin-top:1rem}
-.tag{display:flex;justify-content:space-between;margin:1.4rem 0 .35rem}.tag:first-child{margin-top:0}
+.tag{display:flex;justify-content:space-between;margin:.7rem 0 .2rem}.tag:first-child{margin-top:0}.tag small{font-size:inherit;color:var(--grey);margin-inline-start:1em}
 
 /* 樣張 */
-[data-sample]{font-family:var(--sample,var(--serif));font-size:var(--size,20px);line-height:1.9;letter-spacing:var(--spacing,normal);width:var(--width,auto);max-width:100%}
-[data-sample] p+p{margin-top:.9em}[data-sample] h4{font:400 1.2em/1.6 var(--sans);margin:0 0 .4em}
+[data-sample]{font-family:var(--sample,var(--sans));font-size:var(--size,20px);line-height:1.9;letter-spacing:var(--spacing,normal);width:var(--width,auto);max-width:100%}
+[data-sample] p+p{margin-top:.9em}[data-sample] h4{font:600 1.2em/1.6 var(--sans);margin:0 0 .4em}
 .narrow [data-sample]{border-inline-end:1px solid var(--rule)}
 .columns{display:grid;gap:3rem var(--gap)}.columns .small{margin-bottom:.9rem}
 .panels{display:grid;grid-template-columns:minmax(0,1fr)}.panels>*{grid-area:1/1;visibility:hidden}.panels>.on{visibility:visible}
 .off{text-spacing-trim:space-all;text-autospace:no-autospace}
 
 /* 控制項：文字與細線，不做成按鈕外觀。 */
-fieldset{display:flex;flex-wrap:wrap;gap:0 1.25rem;margin:0;padding:0;border:0}legend{padding:0;color:var(--grey)}
+fieldset{display:flex;flex-wrap:wrap;gap:0 1.15rem;margin:0;padding:0;border:0}legend{padding:0;color:var(--grey)}
 fieldset label{position:relative;padding:.6rem 0;cursor:pointer;color:var(--grey)}
 fieldset input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 fieldset label:has(:checked){color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.45em}
 fieldset label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
-.slide{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.6em;gap:.75rem;align-items:center}
+/* 名稱與數值在上，滑桿在下，手機上也能兩兩並排。 */
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem 1.25rem}.settings>div{grid-column:1/-1}
+.slide{display:grid;grid-template-columns:1fr auto;align-items:center}.slide input,.slide select{grid-column:1/-1}
 output{text-align:end;font-variant-numeric:tabular-nums}
 input[type=range]{appearance:none;width:100%;height:2.75rem;margin:0;background:linear-gradient(var(--ink),var(--ink)) center/100% 1px no-repeat;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:5px;height:1.4rem;background:var(--ink);border:0;border-radius:0}
 input[type=range]::-moz-range-thumb{width:5px;height:1.4rem;background:var(--ink);border:0;border-radius:0}
-select{appearance:none;font:inherit;font-size:1rem;color:inherit;background:linear-gradient(45deg,#0000 50%,var(--ink) 50%) right .35rem center/.35rem .35rem no-repeat,linear-gradient(135deg,var(--ink) 50%,#0000 50%) right 0 center/.35rem .35rem no-repeat;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:.5rem 1.5rem .5rem 0;grid-column:2/4;width:100%}
+select{appearance:none;font:inherit;font-size:1rem;color:inherit;background:linear-gradient(45deg,#0000 50%,var(--ink) 50%) right .35rem center/.35rem .35rem no-repeat,linear-gradient(135deg,var(--ink) 50%,#0000 50%) right 0 center/.35rem .35rem no-repeat;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:0 1.5rem 0 0;height:2.4rem;width:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:.6rem 0;margin-inline-end:1.25rem;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;cursor:pointer}button:disabled{color:var(--grey);text-decoration:none;cursor:default}
-summary{cursor:pointer;padding:.6rem 0}
 
 /* 逐組標點 */
-.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(9.5rem,30%)),1fr));gap:2.25rem var(--gap);font:clamp(1.3rem,2.7vw,2.35rem)/1.45 var(--sample,var(--serif))}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(9.5rem,30%)),1fr));gap:2.25rem var(--gap);font:clamp(1.3rem,2.7vw,2.35rem)/1.45 var(--sample,var(--sans))}
 .pairs p{white-space:nowrap}mark{color:inherit;background:var(--tint)}
 .zoom{display:grid;gap:3.5rem calc(var(--gap)*1.5)}
-.word{font:clamp(2.5rem,5.4vw,4.5rem)/1.3 var(--sample,var(--serif));white-space:nowrap}.word>span{display:block}
+.word{font:clamp(2.5rem,5.4vw,4.5rem)/1.3 var(--sample,var(--sans));white-space:nowrap}.word>span{display:block}
 pre{margin:0;padding:1rem 0;border-block:1px solid var(--rule);font:.875rem/1.8 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;user-select:all;tab-size:2}
 code{font:.92em/1 ui-monospace,Menlo,Consolas,monospace}
-dl.layers{display:grid;gap:2rem}dl.layers dt{font-size:clamp(1.25rem,1.75vw,1.5rem);line-height:1.6}
-table{width:100%;border-collapse:collapse;line-height:1.7}th{font:.875rem/1.75 var(--sans);color:var(--grey)}td,th{border-bottom:1px solid var(--rule);padding:.8rem 1rem .8rem 0;text-align:start;vertical-align:top}td:last-child,th:last-child{padding-inline-end:0}
+dl.layers{display:grid;gap:2rem}
+table{width:100%;border-collapse:collapse;line-height:1.7}th{font:600 .875rem/1.75 var(--sans);color:var(--grey)}td,th{border-bottom:1px solid var(--rule);padding:.8rem 1rem .8rem 0;text-align:start;vertical-align:top}td:last-child,th:last-child{padding-inline-end:0}
 ol{margin:0;padding-inline-start:1.4em}ol li+li{margin-top:.5rem}
 .switch{display:grid;gap:.75rem}
-@media (max-width:55.99rem){.columns{display:none}.settings{border-block:1px solid var(--rule)}table{font-size:.9375rem;line-height:1.6}td,th{padding-inline-end:.75rem}}
+@media (max-width:55.99rem){.columns{display:none}header{font-size:.8125rem;padding:.9rem 0;gap:0 .5rem}header nav{gap:.75rem}header span{margin-inline-start:.4em}.top{margin-top:0;gap:1rem}.settings input{height:2.25rem}.settings>div{position:absolute;top:-.35rem;right:0;font-size:.8125rem}.settings button{margin:0 0 0 .75rem}#compare .stack{gap:1rem}#compare>.stack{display:contents}#compare{gap:.4rem}.switch{gap:.15rem;margin-top:.2rem}#view-note{order:1;margin-top:.75rem}#compare .late{margin-top:.75rem}#compare .late{order:1}table{font-size:.9375rem;line-height:1.6}td,th{padding-inline-end:.75rem}}
 @media (min-width:56rem){
 .row{grid-template-columns:repeat(4,minmax(0,1fr))}.row>:last-child{grid-column:2/-1}.row>h2:first-child,.row>.side{grid-column:1}
-.side{position:sticky;top:1.5rem;align-self:start}.switch,summary{display:none}
+.side{position:sticky;top:1.5rem;align-self:start}.switch{display:none}h1 span{display:block}
 .columns,.zoom{grid-template-columns:repeat(2,minmax(0,1fr))}
 dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
-.side .slide{grid-template-columns:3em minmax(0,1fr) 3.4em;gap:.5rem}}
+#fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#fonts label{justify-self:start;padding:.4rem 0}}
+@media (min-width:56rem) and (max-width:75rem){.settings{grid-template-columns:1fr}}
 </style>
 <header><div>CJ-Typo zh-TW<span>{{version}}</span></div>
 <nav><a href="https://github.com/jeterchou/cj-typo-zh-tw/blob/master/zh-tw/README.md">使用說明</a><a href="https://github.com/jeterchou/cj-typo-zh-tw/releases">下載</a><a href="https://github.com/jeterchou/cj-typo-zh-tw">GitHub</a></nav></header>
 <main>
-<h1 data-mark>中文網頁，值得與書刊同樣講究。</h1>
+<section class="row top">
+<h1 data-serif><span>中文網頁，</span><span>值得與書刊</span><span>同樣講究。</span></h1>
 <figure class="hero">
-<p class="tag ui"><span>未調整</span><output id="wide"></output></p>
-<div class="line off" id="before"><span>「山」，「海」</span></div>
-<p class="tag ui"><span>CJ-Typo zh-TW</span><output id="tight"></output></p>
+<p class="tag ui"><span>未調整<small>灰色是收掉的留白</small></span><output id="wide"></output></p>
+<div class="line off" id="before"><span data-serif>「山」，「海」</span></div>
+<p class="tag ui"><span>CJ-Typo zh-TW<small>格線是實測字寬</small></span><output id="tight"></output></p>
 <div class="line" id="after"><span data-mark>「山」，「海」</span></div>
-<figcaption class="small">格線是每個字實際佔用的寬度，由這一頁即時量測。灰色是可以收掉的留白。</figcaption>
 </figure>
-
-<section class="row"><h2>標點之間</h2><div class="stack">
-<p class="lead" data-mark>每個全形標點都佔一個字寬。兩個標點相鄰時，各自的留白疊在一起，句子就在那裡鬆開。書刊編排可以逐一收緊這段留白，網頁也做得到。</p>
-<p class="lead" data-mark>是否需要這個套件，取決於讀者的瀏覽器與字型實際做到多少。</p>
-<p><span class="ui" style="color:var(--grey)">你現在的瀏覽器與所選字型</span><br><span id="verdict" style="font-size:1.1875rem" role="status"></span></p>
-</div></section>
+</section>
 
 <section class="row" id="compare">
 <div class="side stack"><h2>同一段文字</h2>
-<div class="ui stack" style="gap:.5rem">
-<fieldset id="fonts"><legend>字型</legend>
-<label><input type="radio" name="font" value="Noto Serif TC" checked>Noto 明體</label>
+<div class="ui stack" style="gap:.25rem">
+<fieldset id="fonts"><legend class="hide">字型</legend>
+<label><input type="radio" name="font" value="" checked>系統黑體</label>
+<label><input type="radio" name="font" value="song">系統明體</label>
 <label><input type="radio" name="font" value="Noto Sans TC">Noto 黑體</label>
-<label><input type="radio" name="font" value="">裝置內建</label>
+<label><input type="radio" name="font" value="Noto Serif TC">Noto 明體</label>
 </fieldset>
 <p class="small" id="font-status" role="status"></p>
-<details class="settings" open><summary>調整樣張</summary>
+<div class="settings">
 <label class="slide"><span>內容</span><select id="text"></select></label>
-<label class="slide"><span>字級</span><input id="size" type="range" min="12" max="32" step="1" value="20"><output for="size"></output></label>
-<label class="slide"><span>字距</span><input id="spacing" type="range" min="0" max="0.12" step="0.01" value="0"><output for="spacing"></output></label>
-<label class="slide"><span>欄寬</span><input id="width" type="range" min="200" max="640" step="1" value="640"><output for="width"></output></label>
-<button type="button" id="phone">手機欄寬 320px</button><button type="button" id="restore">恢復預設</button>
-</details></div></div>
+<label class="slide"><span>字級</span><output for="size"></output><input id="size" type="range" min="12" max="32" step="1" value="20"></label>
+<label class="slide"><span>字距</span><output for="spacing"></output><input id="spacing" type="range" min="0" max="0.12" step="0.01" value="0"></label>
+<label class="slide"><span>欄寬</span><output for="width"></output><input id="width" type="range" min="200" max="640" step="1" value="640"></label>
+<div><button type="button" id="phone">手機欄寬 320px</button><button type="button" id="restore">恢復預設</button></div>
+</div>
+</div></div>
 <div class="stack">
-<p class="text" data-mark>字型、字級、字距、行高與欄寬完全相同，只有標點的處理方式不同。</p>
+<p class="late"><span class="ui" style="color:var(--grey)">你現在的瀏覽器與所選字型</span><strong id="verdict" role="status"></strong></p>
 <div class="switch">
-<fieldset id="views" class="ui"><legend>原位切換</legend>
+<fieldset id="views" class="ui"><legend class="hide">原位切換</legend>
 <label><input type="radio" name="view" value="0">未調整</label>
 <label><input type="radio" name="view" value="1">瀏覽器原生</label>
 <label><input type="radio" name="view" value="2" checked>CJ-Typo</label>
@@ -130,7 +133,13 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 <section><h3>CJ-Typo zh-TW</h3><p class="small" id="mark-note"></p><div data-sample data-mark></div></section>
 <section><h3>加上光學校正</h3><p class="small" id="optical-note"></p><div data-sample data-mark data-optical></div></section>
 </div>
-<p class="small" id="status" role="status"></p>
+<p class="small late">四種處理的字型、字級、字距、行高與欄寬完全相同。</p>
+<p class="small late" id="status" role="status"></p>
+</div></section>
+
+<section class="row"><h2>標點之間</h2><div class="stack">
+<p class="lead" data-mark data-serif>每個全形標點都佔一個字寬。兩個標點相鄰時，各自的留白疊在一起，句子就在那裡鬆開。書刊編排可以逐一收緊這段留白，網頁也做得到。</p>
+<p class="lead" data-mark data-serif>是否需要這個套件，取決於讀者的瀏覽器與字型實際做到多少。</p>
 </div></section>
 
 <section class="row"><h2>收緊與保留</h2><div class="stack">
@@ -145,7 +154,7 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 </div></section>
 
 <section class="row"><h2>光學校正</h2><div class="stack">
-<p class="lead" data-mark>單獨一個括號，外側仍有留白。要不要再收、收多少，是設計者的判斷，不是排版規範。</p>
+<p class="lead" data-mark data-serif>單獨一個括號，外側仍有留白。要不要再收、收多少，是設計者的判斷，不是排版規範。</p>
 <p class="text" data-mark>上行是校正前，下行套用目前的數值。這項功能預設關閉，也不提供建議值。四組數值各自獨立，會同步套用到「同一段文字」裡的光學校正版本。</p>
 <div class="zoom" id="optical" style="margin-top:2rem"></div>
 <p class="small">數值是收掉的量，不是剩下的量。空隙依目前的瀏覽器與字型量測，不含字距；無法可靠量測時不提供數字。</p>
@@ -214,7 +223,7 @@ showText();
 
 // 四種括號各自的光學校正：名稱、變數、示範文字，以及要量空隙的兩個字。
 const GROUPS = [['書名號', 'angle', '讀《山》了', '讀《'], ['直角引號', 'corner', '說「好」了', '說「'], ['圓括號', 'paren', '見（附）了', '見（'], ['相鄰括號', 'pair', '《山》「好」', '》「']];
-for (const [name, key, word] of GROUPS) $('optical').insertAdjacentHTML('beforeend', `<div><div class="word"><span data-mark>${word}</span><span data-mark data-optical>${word}</span></div><label class="slide ui"><span>${name}</span><input id="${key}" type="range" min="0" max="0.4" step="0.01" value="0"><output for="${key}"></output></label><p class="small" id="${key}-gap"></p></div>`);
+for (const [name, key, word] of GROUPS) $('optical').insertAdjacentHTML('beforeend', `<div><div class="word"><span data-mark>${word}</span><span data-mark data-optical>${word}</span></div><label class="slide ui"><span>${name}</span><output for="${key}"></output><input id="${key}" type="range" min="0" max="0.4" step="0.01" value="0"></label><p class="small" id="${key}-gap"></p></div>`);
 const rows = (id, list) => {
   for (const [before, pair, after] of list) {
     const text = `${before}<mark>${pair}</mark>${after}`;
@@ -374,10 +383,8 @@ $('restore').addEventListener('click', () => { for (const id of ['size', 'spacin
 $('reset').addEventListener('click', () => { for (const [, key] of GROUPS) set(key, 0); $('angle').focus(); });
 
 $('views').addEventListener('change', showView);
-if (matchMedia('(max-width: 55.99rem)').matches) document.querySelector('.settings').open = false;
-matchMedia('(min-width: 56rem)').addEventListener('change', (event) => { if (event.matches) document.querySelector('.settings').open = true; });
 
-// 只向 Google Fonts 下載這一頁用到的字。預設的明體在開啟時載入，黑體選了才載入。
+// 選了 Noto 才向 Google Fonts 下載，而且只下載這一頁用到的字。開頁時不連線。
 const loads = {};
 const load = (name) => loads[name] ??= new Promise((resolve, reject) => {
   const text = [...new Set([...templates.map((template) => template.content), ...document.querySelectorAll('body')].map((box) => box.textContent).join(''))].join('').replace(/\s/g, '');
@@ -388,6 +395,17 @@ const load = (name) => loads[name] ??= new Promise((resolve, reject) => {
   link.onerror = reject;
   document.head.append(link);
 }).catch((error) => { delete loads[name]; throw error; });
+// 裝置沒有明體時，瀏覽器會默默改用黑體。畫出同一個字比對，才知道實際看到的是哪一種。
+const hasSong = () => {
+  const style = getComputedStyle(document.documentElement);
+  const [song, sans] = ['--song', '--sans'].map((name) => {
+    context.font = `100px ${style.getPropertyValue(name).replace('var(--sans)', style.getPropertyValue('--sans'))}`;
+    context.clearRect(0, 0, 200, 200);
+    context.fillText('永', 50, 130);
+    return context.getImageData(0, 0, 200, 200).data.join();
+  });
+  return song !== sans;
+};
 const showFont = async () => {
   const name = document.querySelector('[name=font]:checked').value;
   const current = () => document.querySelector('[name=font]:checked').value === name;
@@ -397,11 +415,15 @@ const showFont = async () => {
     $('font-status').textContent = message;
     refresh();
   };
-  if (!name) { apply('var(--system)', '樣張使用裝置內建的中文字型。'); return; }
-  $('font-status').textContent = `正在載入 ${name}…`;
-  try { await load(name); apply(`"${name}",var(--system)`, `${name}，由 Google Fonts 載入。`); } catch { apply('var(--system)', `${name} 無法載入，樣張改用裝置內建字型。`); }
+  if (!name) { apply('var(--sans)', ''); return; }
+  if (name === 'song') { apply('var(--song)', hasSong() ? '' : '這個裝置沒有內建的正體中文明體，樣張仍以黑體顯示。'); return; }
+  // 很快載入完成時不顯示訊息，避免樣張上下跳動。
+  const wait = setTimeout(() => { if (current()) $('font-status').textContent = `正在載入 ${name}…`; }, 500);
+  try { await load(name); apply(`"${name}",var(--sans)`, ''); } catch { apply('var(--sans)', `${name} 無法載入，樣張仍以系統黑體顯示。`); } finally { clearTimeout(wait); }
 };
 $('fonts').addEventListener('change', showFont);
 showFont();
+// 附在頁面內的明體解碼完成後，再量一次格線與標點。
+document.fonts.ready.then(refresh);
 </script>
 </html>
