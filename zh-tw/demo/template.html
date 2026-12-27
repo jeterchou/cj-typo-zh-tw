@@ -7,7 +7,7 @@
 /*{{css}}*/
 /* 授權全文見 demo/serif-OFL.txt。主標、主視覺與引文用到的字，取自 Noto Serif TC（© 2017-2024 Adobe，SIL Open Font License 1.1）。直接附在頁面內，不必連線。 */
 @font-face{font-family:"Specimen Serif";src:url(data:font/woff2;base64,{{serif}}) format("woff2")}
-:root{color-scheme:light dark;--paper:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f0f0f0);--grey:light-dark(#666,#a3a3a3);--rule:light-dark(#d4d4d4,#3a3a3a);--tint:light-dark(#d400942e,#ff47c24d);--near:.4rem;--para:clamp(1.1rem,1.6vw,1.5rem);--group:clamp(2.25rem,3.4vw,3.25rem);--chapter:clamp(4.25rem,8.5vw,8rem);--edge:clamp(20px,4vw,72px);--gap:clamp(20px,2.2vw,40px);--sans:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;--song:"Songti TC","PMingLiU","Noto Serif CJK TC","Source Han Serif TC",var(--sans);--serif:"Specimen Serif","Songti TC","Noto Serif CJK TC",var(--sans)}
+:root{color-scheme:light dark;--paper:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f0f0f0);--grey:light-dark(#666,#a3a3a3);--rule:light-dark(#d4d4d4,#3a3a3a);/* 青色是參考範圍，洋紅是實際調整量 */--span:light-dark(#00b8d42e,#2fd3ec4d);--cut:light-dark(#d400942e,#ff47c24d);--near:.4rem;--para:clamp(1.1rem,1.6vw,1.5rem);--group:clamp(2.25rem,3.4vw,3.25rem);--chapter:clamp(4.25rem,8.5vw,8rem);--edge:clamp(20px,4vw,72px);--gap:clamp(20px,2.2vw,40px);--sans:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;--song:"Songti TC","PMingLiU","Noto Serif CJK TC","Source Han Serif TC",var(--sans);--serif:"Specimen Serif","Songti TC","Noto Serif CJK TC",var(--sans)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -38,7 +38,7 @@ header nav{display:flex;gap:1.5rem}header span{color:var(--grey);margin-inline-s
 .line{position:relative;font-size:calc(100cqi/7);line-height:1.12;white-space:nowrap;font-family:var(--serif)}
 .line>span{position:relative;z-index:1}
 .line i{position:absolute;border:0 solid var(--rule);border-width:1px 1px 1px 0}.line i:first-of-type{border-left-width:1px}
-b.cut{position:absolute;background:var(--tint)}.key{display:inline-block;width:.75em;height:.75em;margin-inline-end:.4em;background:var(--tint)}.key.box{background:none;border:1px solid var(--grey)}
+b.cut{position:absolute;background:var(--cut)}.key{display:inline-block;width:.75em;height:.75em;margin-inline-end:.4em;background:var(--cut)}.key.box{background:none;border:1px solid var(--grey)}
 .tag{display:flex;justify-content:space-between;margin:.7rem 0 .2rem}.tag:first-child{margin-top:0}.tag small{font-size:inherit;color:var(--grey);margin-inline-start:1em}
 
 /* 樣張 */
@@ -67,7 +67,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:.6rem 0;margi
 
 /* 逐組標點：左右並列，色塊是兩個相鄰標點的整個字框。 */
 .rules{width:auto;justify-self:start}.rules th{font-size:.9375rem;color:var(--ink)}.rules td:first-child{min-width:calc(7em + clamp(.75rem,4vw,2rem))}.rules td{font:clamp(1.1rem,5.2vw,1.5rem)/1.8 var(--sample,var(--sans))}.rules td,.rules th{white-space:nowrap;padding:.35rem clamp(.75rem,4vw,2rem) .35rem 0}.rules :is(td,th):last-child{padding-inline-end:0}
-mark{color:inherit;background:var(--tint)}
+mark{color:inherit;background:var(--span)}
 .zoom{display:grid;gap:var(--group) calc(var(--gap)*1.5)}
 .zoom>div{container-type:inline-size}
 .word{display:grid;grid-template-columns:auto 1fr;gap:0 1.25rem;align-items:center}.word dt{font:.875rem/1.75 var(--sans);color:var(--grey)}.word dd{font:min(4.5rem,(100cqi - 4.75rem)/6)/1.4 var(--sample,var(--sans));white-space:nowrap}
@@ -145,7 +145,7 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 
 <section class="row"><h2>縮減與保留</h2><div class="stack">
 <p class="lead" data-mark data-serif>開始括號的左半、結束括號的右半都是空白。與其他標點相鄰時，這段空白會和旁邊的留白相加，因此縮減半個字寬。</p>
-<p class="small">色塊標示兩個相鄰標點合計的寬度。色塊變窄，表示標點之間的留白已縮減。</p>
+<p class="small">青色標示兩個相鄰標點合計的寬度，變窄表示留白已縮減。頁首的洋紅色標示縮減的留白。</p>
 <table class="rules"><thead><tr><th>調整前</th><th>調整後</th></tr></thead><tbody id="changed"></tbody></table>
 <h3>維持原寬</h3>
 <p class="text" data-mark>台灣字形的句號、逗號、驚嘆號與問號位於字框正中。後面接下引號時，兩者之間沒有括號外側的半格空白，因此維持原寬。</p>
