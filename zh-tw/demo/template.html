@@ -49,21 +49,26 @@ b.cut{position:absolute;background:var(--cut)}.key{display:inline-block;width:.7
 .panels{display:grid;grid-template-columns:minmax(0,1fr)}.panels>*{grid-area:1/1;visibility:hidden}.panels>.on{visibility:visible}
 .off{text-spacing-trim:space-all;text-autospace:no-autospace}
 
-/* 控制項：文字與細線，不做成按鈕外觀。 */
-fieldset{display:flex;flex-wrap:wrap;gap:0 1.15rem;margin:0;padding:0;border:0}legend{padding:0;color:var(--grey)}
-fieldset label{position:relative;padding:.6rem 0;cursor:pointer;color:var(--grey)}
+/* 控制項：平面、細線、沒有陰影。字型、處理模式與四組設定共用同一組欄線（--col），控制區一律高 --hit。 */
+:root{--col:1.25rem;--hit:2.75rem}
+fieldset{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 var(--col);margin:0;padding:0;border:0}legend{padding:0;color:var(--grey)}
+fieldset label{position:relative;display:flex;align-items:center;justify-self:start;height:var(--hit);white-space:nowrap;cursor:pointer;color:var(--grey)}
 fieldset input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
-fieldset label:has(:checked){color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.45em}
+fieldset label:has(:checked){color:var(--ink)}fieldset label:has(:checked)::after{content:"";position:absolute;inset:auto 0 .45rem;height:2px;background:var(--ink)}
 fieldset label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
-/* 名稱與數值在上，滑桿在下，手機上也能兩兩並排。 */
-.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem 1.25rem}.settings>div{grid-column:1/-1}
-.slide{display:grid;grid-template-columns:1fr auto;align-items:center}.slide input,.slide select{grid-column:1/-1}
+/* 名稱與數值在上，控制項在下；選擇框的中線與滑桿的軌道同高。 */
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem var(--col)}
+.slide{display:grid;grid-template-columns:1fr auto;grid-template-rows:1.5rem var(--hit);align-items:center;line-height:1.5rem}.slide input,.pick{grid-column:1/-1}
 output{text-align:end;font-variant-numeric:tabular-nums}
-input[type=range]{appearance:none;width:100%;height:2.75rem;margin:0;background:linear-gradient(var(--ink),var(--ink)) center/100% 1px no-repeat;cursor:pointer}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:5px;height:1.4rem;background:var(--ink);border:0;border-radius:0}
-input[type=range]::-moz-range-thumb{width:5px;height:1.4rem;background:var(--ink);border:0;border-radius:0}
-select{appearance:none;font:inherit;font-size:1rem;color:inherit;background:linear-gradient(45deg,#0000 50%,var(--ink) 50%) right .35rem center/.35rem .35rem no-repeat,linear-gradient(135deg,var(--ink) 50%,#0000 50%) right 0 center/.35rem .35rem no-repeat;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:0 1.5rem 0 0;height:2.4rem;width:100%}
-button{font:inherit;color:inherit;background:none;border:0;padding:.6rem 0;margin-inline-end:1.25rem;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;cursor:pointer}button:disabled{color:var(--grey);text-decoration:none;cursor:default}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:var(--hit);margin:0;background:linear-gradient(var(--ink),var(--ink)) center/100% 1px no-repeat;box-shadow:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{background:none;border:0;box-shadow:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:5px;height:1.4rem;background:var(--ink);border:0;border-radius:0;box-shadow:none}
+input[type=range]::-moz-range-thumb{width:5px;height:1.4rem;background:var(--ink);border:0;border-radius:0;box-shadow:none}
+.pick{position:relative;height:var(--hit)}
+.pick::after{content:"";position:absolute;right:.95rem;top:50%;width:.5rem;height:.5rem;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+select{-webkit-appearance:none;appearance:none;display:block;width:100%;height:100%;margin:0;padding:0 2.25rem 0 .75rem;font:inherit;font-size:1rem;color:inherit;background:var(--paper);border:1px solid var(--ink);border-radius:0;box-shadow:none;text-overflow:ellipsis;cursor:pointer}
+input[type=range]:focus-visible{outline-offset:0}select:focus-visible{outline-offset:1px}
+button{font:inherit;color:inherit;background:none;border:0;padding:.6rem 0;margin-inline-end:1.25rem;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;box-shadow:none;border-radius:0;cursor:pointer}button:disabled{color:var(--grey);text-decoration:none;cursor:default}
 
 /* 逐組標點：左右並列，色塊是兩個相鄰標點的整個字框。 */
 .rules{width:auto;justify-self:start}.rules th{font-size:.9375rem;color:var(--ink)}.rules td:first-child{min-width:calc(7em + clamp(.75rem,4vw,2rem))}.rules td{font:clamp(1.1rem,5.2vw,1.5rem)/1.8 var(--sample,var(--sans))}.rules td,.rules th{white-space:nowrap;padding:.35rem clamp(.75rem,4vw,2rem) .35rem 0}.rules :is(td,th):last-child{padding-inline-end:0}
@@ -78,15 +83,17 @@ dl.layers{display:grid;gap:var(--para)}
 table{width:100%;border-collapse:collapse;line-height:1.7}th{font:600 .875rem/1.75 var(--sans);color:var(--grey)}td,th{border-bottom:1px solid var(--rule);padding:.8rem 1rem .8rem 0;text-align:start;vertical-align:top}td:last-child,th:last-child{padding-inline-end:0}
 ol{margin:0;padding-inline-start:1.4em}ol li+li{margin-top:.5rem}
 .switch{display:grid;gap:.75rem}
-@media (max-width:55.99rem){.columns{display:none}header{font-size:.8125rem;padding:.9rem 0;gap:0 .5rem}header nav{gap:.75rem}header span{margin-inline-start:.4em}.top{margin-top:0;gap:1rem}.settings input{height:2.25rem}.settings>div{position:absolute;top:-.35rem;right:0;font-size:.8125rem}.settings button{margin:0 0 0 .75rem}#compare .stack{gap:1rem}#compare>.stack{display:contents}#compare{gap:.4rem}.switch{gap:.15rem;margin-top:.2rem}#view-note{order:1;margin-top:.75rem}.same{margin-top:-.4rem}.env{margin-top:var(--para)}table{font-size:.9375rem;line-height:1.6}td,th{padding-inline-end:.75rem}}
+@media (max-width:55.99rem){.columns{display:none}header{font-size:.8125rem;padding:.9rem 0;gap:0 .5rem}header nav{gap:.75rem}header span{margin-inline-start:.4em}.top{margin-top:0;gap:1rem}#compare>.stack{display:contents}#compare{gap:.4rem}#compare>.side{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1rem}.side>h2{flex:1 0 auto}.side>.ui.stack{order:1;width:100%}.acts{display:flex;gap:1rem;margin-block:-.35rem;font-size:.8125rem}.acts button{margin:0}.switch{gap:.15rem;margin-top:.2rem}#view-note{order:1;margin-top:.75rem}.same{margin-top:-.4rem}.env{margin-top:var(--para)}table{font-size:.9375rem;line-height:1.6}td,th{padding-inline-end:.75rem}}
 @media (min-width:56rem){
 .row{grid-template-columns:repeat(4,minmax(0,1fr))}.row>:last-child{grid-column:2/-1}.row>h2:first-child,.row>.side{grid-column:1}
 .side{position:sticky;top:1.5rem;align-self:start}.switch{display:none}h1{font-size:min(4.5vw,4.6rem);line-height:1.22}h1 span{display:block}.say{margin-top:1.1rem}.env{grid-template-columns:repeat(2,minmax(0,1fr))}.env h3{grid-column:1/-1}.env dl{margin:0}
 .rules td{font-size:clamp(1.5rem,2.7vw,2.35rem)}.rules td,.rules th{padding-inline-end:clamp(2rem,4vw,4rem)}.rules td:first-child{min-width:calc(7em + clamp(2rem,4vw,4rem))}
 .columns,.zoom{grid-template-columns:repeat(2,minmax(0,1fr))}
 dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
-#fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#fonts label{justify-self:start;padding:.4rem 0}}
-@media (min-width:56rem) and (max-width:75rem){.settings{grid-template-columns:1fr}}
+#fonts{grid-template-columns:repeat(2,minmax(0,1fr))}#fonts label{height:2.4rem}
+#compare>*{align-self:first baseline}.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--col);margin-top:calc(.35rem - var(--para))}.acts button{margin:0;justify-self:start;white-space:nowrap}}
+@media (min-width:56rem) and (max-width:75rem){.settings,.acts{grid-template-columns:1fr}}
+@media (max-width:22.4rem){fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}fieldset label{height:2.5rem}}
 </style>
 <header><div>CJ-Typo zh-TW<span>{{version}}</span></div>
 <nav><a href="https://github.com/jeterchou/cj-typo-zh-tw/blob/master/zh-tw/README.md">使用說明</a><a href="https://github.com/jeterchou/cj-typo-zh-tw/releases">下載</a><a href="https://github.com/jeterchou/cj-typo-zh-tw">GitHub</a></nav></header>
@@ -104,7 +111,7 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 
 <section class="row" id="compare">
 <div class="side stack"><h2>同一段文字</h2>
-<div class="ui stack" style="gap:.25rem">
+<div class="ui stack" style="gap:.4rem">
 <fieldset id="fonts"><legend class="hide">字型</legend>
 <label><input type="radio" name="font" value="" checked>系統黑體</label>
 <label><input type="radio" name="font" value="song">系統明體</label>
@@ -113,13 +120,13 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 </fieldset>
 <p class="small" id="font-status" role="status"></p>
 <div class="settings">
-<label class="slide"><span>內容</span><select id="text"></select></label>
+<label class="slide"><span>內容</span><span class="pick"><select id="text"></select></span></label>
 <label class="slide"><span>字級</span><output for="size"></output><input id="size" type="range" min="12" max="32" step="1" value="20"></label>
 <label class="slide"><span>字距</span><output for="spacing"></output><input id="spacing" type="range" min="0" max="0.12" step="0.01" value="0"></label>
 <label class="slide"><span>欄寬</span><output for="width"></output><input id="width" type="range" min="200" max="640" step="1" value="640"></label>
-<div><button type="button" id="phone">手機欄寬 320px</button><button type="button" id="restore">恢復預設</button></div>
-</div>
 </div></div>
+<div class="acts ui"><button type="button" id="phone">手機欄寬 320px</button><button type="button" id="restore">恢復預設</button></div>
+</div>
 <div class="stack">
 <div class="switch">
 <fieldset id="views" class="ui"><legend class="hide">原位切換</legend>
