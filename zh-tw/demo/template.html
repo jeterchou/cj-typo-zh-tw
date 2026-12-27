@@ -7,7 +7,7 @@
 /*{{css}}*/
 /* 授權全文見 demo/serif-OFL.txt。主標、主視覺與引文用到的字，取自 Noto Serif TC（© 2017-2024 Adobe，SIL Open Font License 1.1）。直接附在頁面內，不必連線。 */
 @font-face{font-family:"Specimen Serif";src:url(data:font/woff2;base64,{{serif}}) format("woff2")}
-:root{color-scheme:light dark;--paper:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f0f0f0);--grey:light-dark(#666,#a3a3a3);--rule:light-dark(#d4d4d4,#3a3a3a);--cut:light-dark(#d40094,#ff47c2);--tint:light-dark(#d400942e,#ff47c24d);--near:.4rem;--para:clamp(1.1rem,1.6vw,1.5rem);--group:clamp(2.25rem,3.4vw,3.25rem);--chapter:clamp(4.25rem,8.5vw,8rem);--edge:clamp(20px,4vw,72px);--gap:clamp(20px,2.2vw,40px);--sans:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;--song:"Songti TC","PMingLiU","Noto Serif CJK TC","Source Han Serif TC",var(--sans);--serif:"Specimen Serif","Songti TC","Noto Serif CJK TC",var(--sans)}
+:root{color-scheme:light dark;--paper:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f0f0f0);--grey:light-dark(#666,#a3a3a3);--rule:light-dark(#d4d4d4,#3a3a3a);--tint:light-dark(#d400942e,#ff47c24d);--near:.4rem;--para:clamp(1.1rem,1.6vw,1.5rem);--group:clamp(2.25rem,3.4vw,3.25rem);--chapter:clamp(4.25rem,8.5vw,8rem);--edge:clamp(20px,4vw,72px);--gap:clamp(20px,2.2vw,40px);--sans:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;--song:"Songti TC","PMingLiU","Noto Serif CJK TC","Source Han Serif TC",var(--sans);--serif:"Specimen Serif","Songti TC","Noto Serif CJK TC",var(--sans)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -38,7 +38,7 @@ header nav{display:flex;gap:1.5rem}header span{color:var(--grey);margin-inline-s
 .line{position:relative;font-size:calc(100cqi/7);line-height:1.12;white-space:nowrap;font-family:var(--serif)}
 .line>span{position:relative;z-index:1}
 .line i{position:absolute;border:0 solid var(--rule);border-width:1px 1px 1px 0}.line i:first-of-type{border-left-width:1px}
-b.cut{position:absolute;background:var(--cut)}.key{display:inline-block;width:.75em;height:.75em;margin-inline-end:.4em;background:var(--cut)}.key.box{background:none;border:1px solid var(--grey)}
+b.cut{position:absolute;background:var(--tint)}.key{display:inline-block;width:.75em;height:.75em;margin-inline-end:.4em;background:var(--tint)}.key.box{background:none;border:1px solid var(--grey)}
 .tag{display:flex;justify-content:space-between;margin:.7rem 0 .2rem}.tag:first-child{margin-top:0}.tag small{font-size:inherit;color:var(--grey);margin-inline-start:1em}
 
 /* 樣張 */
