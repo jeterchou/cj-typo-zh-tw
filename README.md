@@ -19,6 +19,27 @@ Full-width punctuation marks each take up one character width, so two in a row l
 - **No font required.** The Taiwan version bundles no fonts, and the fallback does not need the `halt` OpenType feature.
 - **Reversible.** Running it twice gives the same result, and removing the markup restores the original HTML.
 
+## Does your site need it?
+
+Punctuation on the web deserves the same care as in books and magazines. For basic punctuation compression, whether you need this package depends only on whether your readers' browser and font already handle it.
+
+| Readers use | Does the browser handle it? | Do you need this? |
+| --- | --- | --- |
+| Safari on iPhone, iPad and Mac | No | Yes |
+| Firefox | No | Yes |
+| Chrome or Edge, font without support | No | Yes |
+| Chrome or Edge, font with support | Mostly, but not `！「` or `」？` | Only if you want `！？` handled too |
+
+**You do not need it** if all readers use Chrome or Edge with a supporting font and you do not mind the gap between `！？` and brackets, or if your design keeps every mark at full width.
+
+**Not supported yet:** vertical text.
+
+**Optical spacing is separate.** Everything above is about basic punctuation compression. Optical spacing is an optional, advanced adjustment that also reduces the space outside a single bracket. It is off by default. Native punctuation trimming does not include it, so you need the package only if you want it.
+
+Not sure? The [live demo](https://jeterchou.github.io/cj-typo-zh-tw/) tests your current browser with the font you select. As Safari and Firefox add support, fewer sites will need this package, and removing it does not change your text.
+
+Chrome and Edge support native `text-spacing-trim` from version 123. Support was checked on [Can I use](https://caniuse.com/mdn-css_properties_text-spacing-trim) on 27 December 2026.
+
 ## Quick start
 
 1. Download the zip from [Releases](https://github.com/jeterchou/cj-typo-zh-tw/releases) and put its `src` folder in your site, for example as `cj-typo`.
@@ -65,7 +86,39 @@ It is a style choice, not a requirement. The W3C [Requirements for Chinese Text 
 
 ## Browser support
 
-Tested in Chromium 159, Firefox 162 and WebKitGTK 2.52.6. The punctuation rules of the previous beta were checked by hand in Safari on iPhone. Safari on macOS and Edge on Windows have not been tested on real devices. Horizontal text only.
+0.1.0-beta.2 passed automated tests in Chromium 159, Firefox 162 and WebKitGTK 2.52.6. Safari on iPhone was checked separately by hand; that check applies to the punctuation rules in 0.1.0-beta.1, not to the changes in beta.2. Safari on macOS and Edge on Windows have not been tested on real devices. Horizontal text only.
+
+## Improvements over the original CJ-Typo
+
+[CJ-Typo](https://github.com/hiugiak/cj-typo) was published by Zhou Xiaojie in 2020, before browsers could trim punctuation themselves. It covers Simplified Chinese, Traditional Chinese and Japanese, and it already treated centred Taiwan punctuation differently. This project starts from that idea and reimplements it for Taiwan and for current browsers. The comparison below is with the original at [`511ce2f`](https://github.com/hiugiak/cj-typo/commit/511ce2f).
+
+### Known issues improved
+
+- **Adjacent punctuation rules.** [Issue #23](https://github.com/hiugiak/cj-typo/issues/23) in the original project reported that `）！` and corner brackets were not compressed in Simplified Chinese mode. The original can already handle more marks, including `！？` next to brackets, with `strictMode: false`. This project makes pairs such as `：「`, `！「` and `」？` part of the default rules for Taiwan.
+- **Fonts without `halt`.** The original documents that compression requires a font with the `halt` feature, and it includes fonts that have it. The fallback here adjusts spacing instead, so it also works without `halt`.
+- **Text editors on web pages.** [Issue #23](https://github.com/hiugiak/cj-typo/issues/23) in the original project also reported compatibility problems with text editors on web pages, and the original author then added the `skipSelectors` option. This project goes further with default exclusions that lower the compatibility risk when you adopt it: `textarea`, `contenteditable` and the CodeMirror, Ace and Monaco editors.
+
+### Adapted to the modern web
+
+- Uses native browser CSS first, adds markup only where needed, and avoids compressing twice.
+- Measures native support with the actual font and punctuation pair, not just the browser version.
+- Can add the markup at build time for static sites, so nothing runs in the reader's browser.
+
+### New typographic features
+
+- Optional advanced optical spacing, set separately for book title marks, corner brackets, parentheses and adjacent brackets. Off by default.
+- Diagnostics for browser and font support.
+- An interactive comparison demo with controls for font, size, letter spacing and width.
+
+### Remaining limits
+
+- Areas managed by React, Vue or similar frameworks still need `data-cjt-skip`.
+- Editor compatibility was tested only in Chromium, with CodeMirror 5 and 6, Ace, Monaco, Quill and `textarea`. It does not cover every editor or version.
+- Spacing between Chinese and Latin text relies on native browser support. The original can add it with a script; this project has no such fallback.
+
+### Out of scope
+
+Simplified Chinese, Japanese and vertical text. This project does not address the Simplified Chinese punctuation cases in Issue #23. For Simplified Chinese or Japanese, use the [original project](README.upstream.md).
 
 ## Relationship to CJ-Typo
 

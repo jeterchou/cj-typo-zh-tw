@@ -42,6 +42,8 @@ output{font-variant-numeric:tabular-nums;min-width:4em}
 .scroll{overflow-x:auto}table{border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:.35rem .9rem .35rem 0;text-align:start;white-space:nowrap}
 h3{font-size:1rem;margin:1.75rem 0 .25rem}
 .rules td{font-size:clamp(1.1rem,5.2vw,1.5rem)}.rules td,.rules th{padding-inline-end:clamp(.75rem,4vw,2rem)}
+#need table{width:100%;max-width:46rem}#need td,#need th{white-space:normal;vertical-align:top}#need .looks{display:flex;flex-wrap:wrap;gap:.25rem 2.5rem;margin:1rem 0}#need .looks div{font-family:var(--sample,var(--system));font-size:1.5rem}#need .looks small{display:block;font:.85rem/1.6 var(--system);opacity:.8}
+#need ul{margin:.25rem 0 0;padding-inline-start:1.25em;max-width:40em}
 mark{color:inherit;background:light-dark(#f6d9cf,#6b3425)}
 </style>
 <p class="name">CJ-Typo zh-TW<small>{{version}}</small></p>
@@ -85,6 +87,32 @@ mark{color:inherit;background:light-dark(#f6d9cf,#6b3425)}
 <section><h3>CJ-Typo zh-TW</h3><p class="note" id="mark-note"></p><div data-sample data-mark></div></section>
 <section><h3>CJ-Typo zh-TW 加光學校正</h3><p class="note" id="optical-note"></p><div data-sample data-mark data-optical></div></section>
 </div>
+
+<section id="need">
+<h2>你的網站需要這個套件嗎</h2>
+<p>網頁的標點值得和書刊一樣講究。基本的標點壓縮要不要用套件，只看一件事：讀者的瀏覽器和字型，是否已經自己做到。</p>
+<p><strong>目前的瀏覽器與所選字型：</strong><span id="verdict" role="status"></span></p>
+<div class="looks"><div class="off"><small>瀏覽器沒有處理</small>他說：「好」，走吧</div><div data-mark><small>瀏覽器或套件處理後</small>他說：「好」，走吧</div></div>
+<table>
+<thead><tr><th>讀者使用</th><th>瀏覽器自己會處理嗎</th><th>需要套件嗎</th></tr></thead>
+<tbody>
+<tr><td>iPhone、iPad 與 Mac 的 Safari</td><td>不會</td><td>需要</td></tr>
+<tr><td>Firefox</td><td>不會</td><td>需要</td></tr>
+<tr><td>Chrome、Edge，字型不支援</td><td>不會</td><td>需要</td></tr>
+<tr><td>Chrome、Edge，字型支援</td><td>大部分會，但 ！「 和 」？ 不會</td><td>想連 ！？ 一起處理才需要</td></tr>
+</tbody></table>
+<p class="note">Chrome 與 Edge 從 123 版開始支援。iPhone 上的 Chrome 通常使用和 Safari 相同的核心，因此結果也相同。字型是否支援，可以在上方切換字型後看實測結果。</p>
+<h3>需要</h3>
+<ul><li>有讀者使用 iPhone、Mac 的 Safari 或 Firefox。</li><li>讀者使用 Chrome 或 Edge，但實際顯示的字型不支援。是否支援要看實測結果，與是不是系統字型無關。</li><li>希望不同裝置看起來一致。</li></ul>
+<h3>不需要</h3>
+<ul><li>讀者只用 Chrome 或 Edge，字型也支援，而且不在意 ！？ 與括號之間的空白。</li><li>設計上就是要讓每個標點維持一個字寬。</li></ul>
+<h3>目前不支援</h3>
+<ul><li>直排。目前只處理橫排。</li></ul>
+<h3>光學校正是另一件事</h3>
+<p class="note">以上說的都是基本的標點壓縮。光學校正是進階的選用功能，會再縮減單一括號外側的空白，預設關閉。瀏覽器原生的標點擠壓不包含這項調整，想用才需要套件。</p>
+<p class="note">等 Safari 與 Firefox 也支援，需要套件的情況就會變少。套件會優先使用瀏覽器原生的功能，到時移除也不影響文字。</p>
+<p class="note">支援狀態依 <a href="https://caniuse.com/mdn-css_properties_text-spacing-trim">Can I use</a> 於 2026 年 12 月 27 日查核。0.1.0-beta.2 的自動化測試使用 Chromium 159、Firefox 162 與 WebKitGTK 2.52.6。iPhone 的 Safari 是另外以人工確認，適用版本為 0.1.0-beta.1 的標點規則。Mac 的 Safari 與 Windows 的 Edge 尚未實機測試。</p>
+</section>
 
 <h2>光學校正（可選，預設關閉）</h2>
 <p class="note">單一括號的外側仍有空白，可以依字型再縮減。這是視覺偏好，不是排版規範，這裡也不提供建議值。四種括號分開設定，會同時套用到上方的「加光學校正」。</p>
@@ -155,6 +183,8 @@ const refresh = () => {
     : '你的瀏覽器不支援原生標點擠壓。') + `瀏覽器${CSS.supports('text-autospace', 'normal') ? '支援' : '不支援'}原生中西文間距。`;
   $('native-note').textContent = !supported ? '這個瀏覽器不支援原生標點擠壓，標點和「未調整」相同'
     : !works.length ? '實測的組合在目前的字型下都沒有收窄' : fails.length ? '目前的字型只有部分組合有效，也不處理 ！？ 與括號' : '實測的組合都有效，但不處理 ！？ 與括號';
+  $('verdict').textContent = !supported || !works.length ? '瀏覽器沒有處理目前字型的相鄰標點，需要套件。'
+    : fails.length ? '瀏覽器只處理了一部分，需要套件補足其他組合。' : '瀏覽器已經處理大部分的相鄰標點。想連 ！？ 與括號之間一起處理，才需要套件。';
   const marked = document.querySelector('.columns [data-mark]');
   $('mark-note').textContent = marked.dataset.cjt === 'auto' ? '全部使用標記備援' : marked.querySelector('[data-cjt="auto"]') ? '部分使用原生 CSS，部分使用標記' : '使用原生 CSS，！？ 與括號用標記';
   showView();
@@ -254,7 +284,7 @@ $('views').addEventListener('change', showView);
 // 選了才向 Google Fonts 下載，而且只下載這一頁範例用到的字。
 const loads = {};
 const load = (name) => loads[name] ??= new Promise((resolve, reject) => {
-  const text = [...new Set([...templates.map((template) => template.content), ...document.querySelectorAll('.rules,.zoom')].map((box) => box.textContent).join(''))].join('').replace(/\s/g, '');
+  const text = [...new Set([...templates.map((template) => template.content), ...document.querySelectorAll('.rules,.zoom,.looks > div')].map((box) => box.textContent).join(''))].join('').replace(/\s/g, '');
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name)}&text=${encodeURIComponent(text)}`;
