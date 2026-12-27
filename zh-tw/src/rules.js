@@ -29,7 +29,7 @@ export function shouldTrimExclamation(first, second) {
 
 const group = (bracket) => ('《》〈〉'.includes(bracket) ? 'angle' : '「」『』'.includes(bracket) ? 'corner' : 'paren');
 
-/** 可選的光學校正類別：單一括號外側（angle、corner、paren），或結束括號接開始括號（pair）。沒有則為空字串。 */
+/** 可選的視覺校正類別：單一括號外側（angle、corner、paren），或結束括號接開始括號（pair）。沒有則為空字串。 */
 export function opticalGroup(first, second) {
   if (!first || !second) return '';
   if (CLOSE.has(first)) return OPEN.has(second) ? 'pair' : TEXT.test(second) ? group(first) : '';

@@ -76,7 +76,7 @@ mark{color:inherit;background:light-dark(#f6d9cf,#6b3425)}
 <label><input type="radio" name="view" value="0">未調整</label>
 <label><input type="radio" name="view" value="1">原生 CSS</label>
 <label><input type="radio" name="view" value="2" checked>CJ-Typo</label>
-<label><input type="radio" name="view" value="3">加光學校正</label>
+<label><input type="radio" name="view" value="3">加視覺校正</label>
 </fieldset>
 <p class="note" id="view-note" role="status"></p>
 <div class="panels"><div class="off" data-sample></div><div data-sample></div><div data-sample data-mark></div><div data-sample data-mark data-optical></div></div>
@@ -85,7 +85,7 @@ mark{color:inherit;background:light-dark(#f6d9cf,#6b3425)}
 <section><h3>未調整</h3><p class="note" id="off-note">每個標點都佔一個字寬，也不加中西文間距</p><div class="off" data-sample></div></section>
 <section><h3>只用瀏覽器原生 CSS</h3><p class="note" id="native-note"></p><div data-sample></div></section>
 <section><h3>CJ-Typo zh-TW</h3><p class="note" id="mark-note"></p><div data-sample data-mark></div></section>
-<section><h3>CJ-Typo zh-TW 加光學校正</h3><p class="note" id="optical-note"></p><div data-sample data-mark data-optical></div></section>
+<section><h3>CJ-Typo zh-TW 加視覺校正</h3><p class="note" id="optical-note"></p><div data-sample data-mark data-optical></div></section>
 </div>
 
 <section id="need">
@@ -108,14 +108,14 @@ mark{color:inherit;background:light-dark(#f6d9cf,#6b3425)}
 <ul><li>讀者只用 Chrome 或 Edge，字型也支援，而且不在意 ！？ 與括號之間的空白。</li><li>設計上就是要讓每個標點維持一個字寬。</li></ul>
 <h3>目前不支援</h3>
 <ul><li>直排。目前只處理橫排。</li></ul>
-<h3>光學校正是另一件事</h3>
-<p class="note">以上說的都是基本的標點壓縮。光學校正是進階的選用功能，會再縮減單一括號外側的空白，預設關閉。瀏覽器原生的標點擠壓不包含這項調整，想用才需要套件。</p>
+<h3>視覺校正是另一件事</h3>
+<p class="note">以上說的都是基本的標點壓縮。視覺校正是進階的選用功能，會再縮減單一括號外側的空白，預設關閉。瀏覽器原生的標點擠壓不包含這項調整，想用才需要套件。</p>
 <p class="note">等 Safari 與 Firefox 也支援，需要套件的情況就會變少。套件會優先使用瀏覽器原生的功能，到時移除也不影響文字。</p>
 <p class="note">支援狀態依 <a href="https://caniuse.com/mdn-css_properties_text-spacing-trim">Can I use</a> 於 2026 年 12 月 27 日查核。0.1.0-beta.2 的自動化測試使用 Chromium 159、Firefox 162 與 WebKitGTK 2.52.6。iPhone 的 Safari 是另外以人工確認，適用版本為 0.1.0-beta.1 的標點規則。Mac 的 Safari 與 Windows 的 Edge 尚未實機測試。</p>
 </section>
 
-<h2>光學校正（可選，預設關閉）</h2>
-<p class="note">單一括號的外側仍有空白，可以依字型再縮減。這是視覺偏好，不是排版規範，這裡也不提供建議值。四種括號分開設定，會同時套用到上方的「加光學校正」。</p>
+<h2>視覺校正（可選，預設關閉）</h2>
+<p class="note">單一括號的外側仍有空白，可以依字型再縮減。這是視覺偏好，不是排版規範，這裡也不提供建議值。四種括號分開設定，會同時套用到上方的「加視覺校正」。</p>
 <p class="note">縮減量是「收掉多少」，不是「最後剩多少」。看得到的空隙依目前的瀏覽器與字型量測，不含字距；無法可靠量測時不提供數值。</p>
 <div class="zoom" id="optical"></div>
 <p><button type="button" id="reset">全部歸零</button></p>
@@ -154,7 +154,7 @@ templates.forEach((template, i) => $('text').add(new Option(template.dataset.nam
 const showText = () => each('[data-sample]', (box) => box.replaceChildren(templates[$('text').value].content.cloneNode(true)));
 showText();
 
-// 四種括號各自的光學校正：名稱、變數、示範文字，以及要量空隙的兩個字。
+// 四種括號各自的視覺校正：名稱、變數、示範文字，以及要量空隙的兩個字。
 const GROUPS = [['書名號', 'angle', '讀《山》了', '讀《'], ['直角引號', 'corner', '說「好」了', '說「'], ['圓括號', 'paren', '見（附）了', '見（'], ['相鄰括號', 'pair', '《山》「好」', '》「']];
 for (const [name, key, word] of GROUPS) $('optical').insertAdjacentHTML('beforeend', `<div><label><span class="name">${name}</span><input id="${key}" type="range" min="0" max="0.4" step="0.01" value="0"><output for="${key}"></output></label>
 <div class="word"><span><small>縮減前</small><span data-mark>${word}</span></span><span><small>縮減後</small><span data-mark data-optical>${word}</span></span></div><p class="note" id="${key}-gap"></p></div>`);
