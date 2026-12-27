@@ -83,7 +83,7 @@ const output = markHtml(html);
 
 - **相鄰標點的規則。** 原專案的 [Issue #23](https://github.com/hiugiak/cj-typo/issues/23) 提到，簡體設定下 `）！` 與直角引號沒有擠壓。原專案的 `strictMode: false` 已能處理更多標點，包含 `！？` 與括號。本專案把 `：「`、`！「`、`」？` 等組合列為台灣正體中文的預設規則，不必另外設定。
 - **字型沒有 `halt` 時的備援。** 原專案的說明註明，標點擠壓需要支援 `halt` 的字型，並附上可用的字型。本專案的備援改用間距調整，字型沒有 `halt` 也能收窄。
-- **網頁文字編輯器。** 原作者在 Issue #23 回應使用者時，提供了 `skipSelectors` 選項，可以自行指定略過的內容。本專案進一步預設略過 `textarea`、`contenteditable`，以及 CodeMirror、Ace、Monaco 編輯器。Issue #23 沒有提到編輯器，這一項是依本專案的實測所做的改善。
+- **網頁文字編輯器。** 原專案的 [Issue #23](https://github.com/hiugiak/cj-typo/issues/23) 曾回報網頁文字編輯器的相容性問題，原作者後續提供 `skipSelectors` 選項。本專案進一步加入預設排除規則，降低導入時的相容性風險，範圍包含 `textarea`、`contenteditable`，以及 CodeMirror、Ace、Monaco 編輯器。
 
 ### 因應現代網頁技術的改造
 
@@ -105,7 +105,7 @@ const output = markHtml(html);
 
 ### 不在支援範圍
 
-簡體中文、日文與直排。Issue #23 回報的是簡體中文的情況，本專案沒有修正簡體規則；需要簡體中文或日文時，請使用[原專案](README.upstream.md)。
+簡體中文、日文與直排。Issue #23 中關於簡體標點的部分，本專案沒有修正；需要簡體中文或日文時，請使用[原專案](README.upstream.md)。
 
 ## 與原專案的關係
 

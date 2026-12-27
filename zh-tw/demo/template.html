@@ -184,7 +184,7 @@ const refresh = () => {
   $('native-note').textContent = !supported ? '這個瀏覽器不支援原生標點擠壓，標點和「未調整」相同'
     : !works.length ? '實測的組合在目前的字型下都沒有收窄' : fails.length ? '目前的字型只有部分組合有效，也不處理 ！？ 與括號' : '實測的組合都有效，但不處理 ！？ 與括號';
   $('verdict').textContent = !supported || !works.length ? '瀏覽器沒有處理目前字型的相鄰標點，需要套件。'
-    : fails.length ? '瀏覽器只處理了一部分，需要套件補足其他組合。' : '瀏覽器已經處理大部分的相鄰標點，只有 ！？ 與括號之間需要套件。';
+    : fails.length ? '瀏覽器只處理了一部分，需要套件補足其他組合。' : '瀏覽器已經處理大部分的相鄰標點。想連 ！？ 與括號之間一起處理，才需要套件。';
   const marked = document.querySelector('.columns [data-mark]');
   $('mark-note').textContent = marked.dataset.cjt === 'auto' ? '全部使用標記備援' : marked.querySelector('[data-cjt="auto"]') ? '部分使用原生 CSS，部分使用標記' : '使用原生 CSS，！？ 與括號用標記';
   showView();

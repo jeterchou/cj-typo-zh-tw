@@ -96,7 +96,7 @@ It is a style choice, not a requirement. The W3C [Requirements for Chinese Text 
 
 - **Adjacent punctuation rules.** [Issue #23](https://github.com/hiugiak/cj-typo/issues/23) in the original project reported that `）！` and corner brackets were not compressed in Simplified Chinese mode. The original can already handle more marks, including `！？` next to brackets, with `strictMode: false`. This project makes pairs such as `：「`, `！「` and `」？` part of the default rules for Taiwan.
 - **Fonts without `halt`.** The original documents that compression requires a font with the `halt` feature, and it includes fonts that have it. The fallback here adjusts spacing instead, so it also works without `halt`.
-- **Text editors on web pages.** In reply to Issue #23, the original author offered the `skipSelectors` option for choosing what to skip. This project also skips `textarea`, `contenteditable` and the CodeMirror, Ace and Monaco editors by default. Issue #23 does not mention editors; this change comes from our own testing.
+- **Text editors on web pages.** [Issue #23](https://github.com/hiugiak/cj-typo/issues/23) in the original project also reported compatibility problems with text editors on web pages, and the original author then added the `skipSelectors` option. This project goes further with default exclusions that lower the compatibility risk when you adopt it: `textarea`, `contenteditable` and the CodeMirror, Ace and Monaco editors.
 
 ### Adapted to the modern web
 
@@ -118,7 +118,7 @@ It is a style choice, not a requirement. The W3C [Requirements for Chinese Text 
 
 ### Out of scope
 
-Simplified Chinese, Japanese and vertical text. Issue #23 is about Simplified Chinese, and this project does not change those rules. For Simplified Chinese or Japanese, use the [original project](README.upstream.md).
+Simplified Chinese, Japanese and vertical text. This project does not address the Simplified Chinese punctuation cases in Issue #23. For Simplified Chinese or Japanese, use the [original project](README.upstream.md).
 
 ## Relationship to CJ-Typo
 
