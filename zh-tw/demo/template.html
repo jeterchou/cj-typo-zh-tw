@@ -25,7 +25,7 @@ fieldset label:has(:focus-visible){outline:2px solid var(--accent);outline-offse
 @media (min-width:56rem){.switch{display:none}.columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 2.5rem}}
 @media (max-width:55.99rem){.columns{display:none}}
 .zoom{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.5rem 2.5rem;margin:1.25rem 0}
-.zoom .word{display:flex;flex-wrap:wrap;gap:0 1.5rem;margin:.25rem 0 0;font-size:clamp(1.5rem,7.5vw,2.1rem);line-height:1.5}.zoom small{display:block;font:.85rem/1.6 var(--system);opacity:.8}
+.zoom .word{display:flex;flex-wrap:wrap;gap:0 1.5rem;margin:.25rem 0 0;font-size:clamp(1.5rem,7.5vw,2.1rem);line-height:1.5}.zoom [data-mark]{white-space:nowrap}.zoom small{display:block;font:.85rem/1.6 var(--system);opacity:.8}
 .zoom .note{font-family:var(--system);margin:0}
 .settings{display:grid;gap:.5rem 2.5rem;margin:1rem 0}@media (min-width:56rem){.settings{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .settings label,.zoom label{font:.95rem/1.8 var(--system)}.settings label,.zoom label{flex-wrap:nowrap}.settings .name,.zoom .name{flex:0 0 4.2em}.settings input,.zoom input{flex:1 1 0;min-width:0}.settings output,.zoom output{flex:0 0 4em;min-width:0}
@@ -88,7 +88,7 @@ mark{color:inherit;background:light-dark(#f6d9cf,#6b3425)}
 
 <h2>光學校正（可選，預設關閉）</h2>
 <p class="note">單一括號的外側仍有空白，可以依字型再縮減。這是視覺偏好，不是排版規範，這裡也不提供建議值。四種括號分開設定，會同時套用到上方的「加光學校正」。</p>
-<p class="note">縮減量是「收掉多少」，不是「最後剩多少」。看得到的空隙以目前的字型實際量測，不含字距。</p>
+<p class="note">縮減量是「收掉多少」，不是「最後剩多少」。看得到的空隙依目前的瀏覽器與字型量測，不含字距；無法可靠量測時不提供數值。</p>
 <div class="zoom" id="optical"></div>
 <p><button type="button" id="reset">全部歸零</button></p>
 <p class="note">目前的設定，確認後可以直接貼進網站的 CSS：</p>
@@ -120,6 +120,7 @@ const $ = (id) => document.getElementById(id);
 const each = (selector, run) => document.querySelectorAll(selector).forEach(run);
 const bind = (id, apply) => { const input = $(id); const out = document.querySelector(`output[for=${id}]`); const run = () => { out.textContent = apply(input.value); }; input.addEventListener('input', run); run(); };
 const set = (id, value) => { $(id).value = value; $(id).dispatchEvent(new Event('input')); };
+const NATIVE = ['：「', '，「', '」「', '》「', '（「', '」，', '」）', '》、'];
 const templates = [...document.querySelectorAll('template')];
 templates.forEach((template, i) => $('text').add(new Option(template.dataset.name, i)));
 const showText = () => each('[data-sample]', (box) => box.replaceChildren(templates[$('text').value].content.cloneNode(true)));
@@ -144,36 +145,81 @@ rows('curly', [['“好', '”，', '他說']]);
 // 依目前字型重新標記，並說明實際使用的方式。
 const refresh = () => {
   each('[data-mark]', (box) => markDom(box, { optical: 'optical' in box.dataset }));
-  const native = trimsNatively(document.querySelector('.columns [data-sample]'));
+  // 逐組實測，不以單一組合代表整個瀏覽器或字型。
   const supported = CSS.supports('text-spacing-trim', 'normal');
-  $('status').textContent = `你的瀏覽器${supported ? '支援' : '不支援'}原生標點擠壓${supported && !native ? '，但目前的字型缺少所需功能' : ''}；${CSS.supports('text-autospace', 'normal') ? '支援' : '不支援'}原生中西文間距。`;
-  $('native-note').textContent = native ? '有效，但不處理 ！？ 與括號' : `${supported ? '目前的字型缺少所需功能' : '這個瀏覽器不支援原生標點擠壓'}，標點和「未調整」相同`;
+  const works = NATIVE.filter((pair) => trimsNatively(document.querySelector('.columns [data-sample]'), pair));
+  const fails = NATIVE.filter((pair) => !works.includes(pair));
+  const all = `${NATIVE.length} 組相鄰標點`;
+  $('status').textContent = (supported
+    ? `你的瀏覽器支援原生標點擠壓。以目前選擇的字型實測 ${all}：${!fails.length ? '全部都會收窄' : !works.length ? '全部都沒有收窄，可能是字型沒有提供所需功能' : `${works.join(' ')} 會收窄，${fails.join(' ')} 不會`}。`
+    : '你的瀏覽器不支援原生標點擠壓。') + `瀏覽器${CSS.supports('text-autospace', 'normal') ? '支援' : '不支援'}原生中西文間距。`;
+  $('native-note').textContent = !supported ? '這個瀏覽器不支援原生標點擠壓，標點和「未調整」相同'
+    : !works.length ? '實測的組合在目前的字型下都沒有收窄' : fails.length ? '目前的字型只有部分組合有效，也不處理 ！？ 與括號' : '實測的組合都有效，但不處理 ！？ 與括號';
   const marked = document.querySelector('.columns [data-mark]');
-  $('mark-note').textContent = marked.dataset.cjt === 'auto' ? '全部使用標記備援' : marked.querySelector('[data-cjt="auto"]') ? '依字型分別使用原生 CSS 或標記' : '使用原生 CSS，！？ 與括號用標記';
+  $('mark-note').textContent = marked.dataset.cjt === 'auto' ? '全部使用標記備援' : marked.querySelector('[data-cjt="auto"]') ? '部分使用原生 CSS，部分使用標記' : '使用原生 CSS，！？ 與括號用標記';
   showView();
+  inks = {};
   showGap();
 };
 
-// 「說」與「「」之間看得到的空隙：兩個字框內的空白相加，再扣掉縮減量。
-// 直接找墨跡的邊緣，因為有些瀏覽器的 measureText 只回報字框。
-const canvas = Object.assign(document.createElement('canvas'), { width: 200, height: 200 });
+// 相鄰兩字之間看得到的空隙：兩個字框內的空白，加上畫面上這兩字實際佔的寬度與原本字寬的差。
+// 字寬與擠壓量都從頁面實際的文字讀取；只有字框內的空白需要用 Canvas 找墨跡的邊緣。
+// Canvas 用的字型或字寬可能和頁面不同（例如括號變成半形），所以先比對，不一致就不提供數值。
+const canvas = Object.assign(document.createElement('canvas'), { width: 200, height: 200, hidden: true });
 const context = canvas.getContext('2d', { willReadFrequently: true });
+$('optical').after(canvas);
+const pageWidth = (text) => {
+  const probe = document.createElement('span');
+  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;text-spacing-trim:space-all;text-autospace:no-autospace';
+  probe.textContent = text;
+  $('optical').append(probe);
+  const { width } = probe.getBoundingClientRect();
+  probe.remove();
+  return width;
+};
+let inks = {};
 const ink = (char) => {
-  context.clearRect(0, 0, 200, 200);
-  context.fillText(char, 50, 130);
-  const { data } = context.getImageData(0, 0, 200, 200);
-  let left = 200; let right = 0;
-  for (let i = 3; i < data.length; i += 4) if (data[i] > 64) { const x = (i >> 2) % 200; left = Math.min(left, x); right = Math.max(right, x + 1); }
-  return { left: left - 50, right: right - 50, width: context.measureText(char).width };
+  if (char in inks) return inks[char];
+  inks[char] = null;
+  const width = pageWidth(char);
+  const latin = pageWidth('Wi18');
+  context.font = `100px ${getComputedStyle($('optical')).fontFamily}`;
+  for (const kerning of ['auto', 'none']) {
+    context.fontKerning = kerning;
+    if (Math.abs(context.measureText(char).width - width) > 2 || Math.abs(context.measureText('Wi18').width - latin) > 4) continue;
+    context.clearRect(0, 0, 200, 200);
+    context.fillText(char, 50, 130);
+    const { data } = context.getImageData(0, 0, 200, 200);
+    let left = 200; let right = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 64) { const x = (i >> 2) % 200; left = Math.min(left, x); right = Math.max(right, x + 1); }
+    left -= 50; right -= 50;
+    // 沒有墨跡，或墨跡超出字框，代表讀到的不是這個字。
+    if (right > left && left > -5 && right < width + 5) { inks[char] = { left: left / 100, right: (width - right) / 100, width: width / 100 }; break; }
+  }
+  return inks[char];
+};
+// 頁面上 pair 這兩個字合計佔的寬度（em）。複製同一段標記放大到 100px 再讀，避免小字級的進位誤差。
+const pairWidth = (box, pair) => {
+  const copy = box.cloneNode(true);
+  copy.style.cssText += ';position:absolute;visibility:hidden;font-size:100px';
+  box.after(copy);
+  const chars = []; const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+  for (let node; (node = walker.nextNode());) for (let i = 0; i < node.length; i += 1) chars.push([node, i]);
+  const at = chars.map(([node, i]) => node.data[i]).join('').indexOf(pair);
+  const left = ([node, i]) => { const range = document.createRange(); range.setStart(node, i); range.setEnd(node, i + 1); return range.getBoundingClientRect().left; };
+  const width = left(chars[at + 2]) - left(chars[at]);
+  copy.remove();
+  return width / 100;
 };
 const showGap = () => {
-  context.font = `100px ${getComputedStyle($('optical')).fontFamily}`;
-  for (const [, key, , [first, second]] of GROUPS) {
-    const before = ink(first);
-    // 相鄰括號已先收掉半個字寬。
-    const gap = (before.width - before.right + ink(second).left) / 100 - (key === 'pair' ? 0.5 : 0);
-    const left = gap - $(key).value;
-    $(`${key}-gap`).textContent = `「${first}」與「${second}」之間：原本約 ${gap.toFixed(2)}em，縮減後約 ${left.toFixed(2)}em${left < 0 ? '，已經重疊' : ''}`.replace(/「(.)」與「(.)」/, '$1 與 $2 ');
+  for (const [, key, , pair] of GROUPS) {
+    const [first, second] = [...pair].map(ink);
+    const note = $(`${key}-gap`);
+    const [before, after] = [...note.parentElement.querySelectorAll('.word [data-mark]')].map((box) => (first && second ? first.right + second.left - (first.width + second.width - pairWidth(box, pair)) : NaN));
+    const name = `${pair[0]} 與 ${pair[1]} 之間：`;
+    note.textContent = Number.isFinite(before) && Number.isFinite(after)
+      ? `${name}原本約 ${before.toFixed(2)}em，縮減後約 ${after.toFixed(2)}em${after < -0.01 ? '，左右範圍已重疊' : ''}`
+      : `${name}這個瀏覽器與字型無法可靠量測空隙，請以上方的實際畫面為準`;
   }
 };
 const showOptical = () => {

@@ -39,9 +39,9 @@ const query = (element, pair) => {
   return { font: FONT.map((name) => style.getPropertyValue(name)), lang: element.closest('[lang]')?.lang ?? '', pair };
 };
 
-/** 這個元素目前的字型是否真的會原生擠壓。只看 CSS.supports 不夠：字型沒有 halt 時，瀏覽器不會擠壓。 */
-export function trimsNatively(element) {
-  return supported() && measure([query(element, '」「')])[0];
+/** 這組標點（預設為 」「）在這個元素目前的字型下是否真的會原生擠壓，不代表其他組合。只看 CSS.supports 不夠：字型沒有 halt 時，瀏覽器不會擠壓。 */
+export function trimsNatively(element, pair = '」「') {
+  return supported() && measure([query(element, pair)])[0];
 }
 
 // markDom 建立的 span，以及切開後新增的文字節點；還原時只合併這些節點。
