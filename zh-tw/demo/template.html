@@ -140,7 +140,7 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 <p class="text" data-mark>台灣字形的句號、逗號、驚嘆號與問號位於字框正中。後面接下引號時，中間沒有括號造成的大片留白，因此不收。</p>
 <div class="pairs" id="kept"></div>
 <h3 style="margin-top:2.5rem">彎引號交給瀏覽器</h3>
-<p class="text" data-mark>許多字型的彎引號本來就比較窄，再收會重疊，所以套件不處理。字型把彎引號做成全形時，Chrome 與 Edge 的原生功能仍可能收窄，結果因瀏覽器與字型而異。</p>
+<p class="text" data-mark>許多字型的彎引號本來就比較窄，再收會重疊，所以套件不處理。字型把彎引號做成全形時，Chrome 與 Edge 的原生功能仍可能收緊，結果因瀏覽器與字型而異。</p>
 <div class="pairs" id="curly"></div>
 </div></section>
 
@@ -157,7 +157,7 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 <dl class="layers">
 <div data-mark><dt>瀏覽器原生</dt><dd>W3C 的 CSS Text 第 4 級草案定義了 <code>text-spacing-trim</code>，由瀏覽器收緊相鄰標點。Chrome 與 Edge 從 123 版開始支援，但也需要字型配合。Safari 與 Firefox 目前不支援。</dd></div>
 <div data-mark><dt>套件補足的部分</dt><dd>原生功能有效時交給瀏覽器，無效時才以標記補足，字型不必具備特定功能。原生沒有處理的「！？」與括號，也由套件收緊。文字內容不變，移除標記就能還原。</dd></div>
-<div data-mark><dt>選用的光學校正</dt><dd>再縮減單一括號外側的留白，屬於視覺偏好，預設關閉。瀏覽器原生的標點擠壓不包含這一項。</dd></div>
+<div data-mark><dt>選用的光學校正</dt><dd>再收緊單一括號外側的留白，屬於視覺偏好，預設關閉。瀏覽器原生的標點擠壓不包含這一項。</dd></div>
 </dl>
 <p class="small">中西文間距只使用瀏覽器原生的 text-autospace，套件不另外補足。</p>
 </div></section>
