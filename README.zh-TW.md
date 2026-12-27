@@ -19,6 +19,23 @@
 - **不綁定字型。** 正體中文版不附字型，備援方式也不需要字型的 `halt` 功能。
 - **可以還原。** 重複執行結果相同，移除標記就能回到原本的 HTML。
 
+## 你的網站需要它嗎？
+
+網頁的標點值得和書刊一樣講究。要不要用這個套件，只看讀者的瀏覽器和字型是否已經自己做到。
+
+| 讀者使用 | 瀏覽器自己會處理嗎 | 需要套件嗎 |
+| --- | --- | --- |
+| iPhone、iPad 與 Mac 的 Safari | 不會 | 需要 |
+| Firefox | 不會 | 需要 |
+| Chrome、Edge，字型不支援 | 不會 | 需要 |
+| Chrome、Edge，字型支援 | 大部分會，但 `！「` 和 `」？` 不會 | 想連 `！？` 一起處理才需要 |
+
+**不需要的情況：** 讀者只用 Chrome 或 Edge，字型也支援，而且不在意 `！？` 與括號之間的空白；設計上要讓每個標點維持一個字寬；或內容是直排。
+
+不確定時，打開[線上 Demo](https://jeterchou.github.io/cj-typo-zh-tw/)，就會看到你目前的瀏覽器與字型的實測結果。等 Safari 與 Firefox 也支援，需要套件的情況就會變少，到時移除也不影響文字。
+
+Chrome 與 Edge 從 123 版開始支援原生的 `text-spacing-trim`。支援狀態依 [Can I use](https://caniuse.com/mdn-css_properties_text-spacing-trim) 於 2026 年 12 月 27 日查核。
+
 ## 快速開始
 
 1. 從 [Releases](https://github.com/jeterchou/cj-typo-zh-tw/releases) 下載壓縮檔，把 `src` 資料夾放進網站，例如改名為 `cj-typo`。
@@ -48,7 +65,7 @@ const output = markHtml(html);
 
 ## 這是標準做法嗎？
 
-不是強制規定。W3C《中文排版需求》[草案](https://w3c.github.io/clreq/)提供了調整原則，也指出台灣許多印刷品採用不調整的風格。兩種做法都可以，本專案提供的是「想調整時」的工具。各地規範比較與實測數據請見[技術基準](docs/zh-tw/technical-baseline.md)。
+調整相鄰標點有明確的規範可以依循，但不是強制規定。W3C《中文排版需求》[草案](https://w3c.github.io/clreq/)提供了調整原則，也指出台灣許多印刷品採用不調整的風格。因此要不要調整是設計選擇，本專案讓想調整的網站在每種瀏覽器上都做得到。各地規範比較與實測數據請見[技術基準](docs/zh-tw/technical-baseline.md)。
 
 ## 瀏覽器支援
 

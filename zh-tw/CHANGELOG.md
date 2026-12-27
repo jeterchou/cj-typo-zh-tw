@@ -16,6 +16,7 @@
 - `markDom` 自動加上的屬性改為 `data-cjt="auto"`。手動加上的 `data-cjt="marks"` 會保留，範圍內一律使用標記。
 - 基礎語言規則的選擇器權重降為 0，網站自己的 `text-spacing-trim` 與 `text-autospace` 設定會優先。
 - Demo 增加範例文字、字級、字距、容器寬度，以及四種括號各自的光學校正。預設仍全部關閉。
+- 說明文件與 Demo 增加「需不需要這個套件」與瀏覽器支援表，Demo 會依目前的瀏覽器與字型顯示結論。
 - Demo 的空隙數值改以頁面實際的字寬與擠壓量計算；Canvas 與頁面的字型或字寬不一致時，標示為無法可靠量測。原生支援改為逐組標點實測。
 
 已在 Chromium 159、Firefox 162、WebKitGTK 2.52.6 測試。macOS 的 Safari 與 Windows 的 Edge 尚未實機測試。

@@ -19,6 +19,23 @@ Full-width punctuation marks each take up one character width, so two in a row l
 - **No font required.** The Taiwan version bundles no fonts, and the fallback does not need the `halt` OpenType feature.
 - **Reversible.** Running it twice gives the same result, and removing the markup restores the original HTML.
 
+## Does your site need it?
+
+Punctuation on the web deserves the same care as in books and magazines. Whether you need this package depends only on whether your readers' browser and font already handle it.
+
+| Readers use | Does the browser handle it? | Do you need this? |
+| --- | --- | --- |
+| Safari on iPhone, iPad and Mac | No | Yes |
+| Firefox | No | Yes |
+| Chrome or Edge, font without support | No | Yes |
+| Chrome or Edge, font with support | Mostly, but not `！「` or `」？` | Only if you want `！？` handled too |
+
+**You do not need it** if all readers use Chrome or Edge with a supporting font and you do not mind the gap between `！？` and brackets, if your design keeps every mark at full width, or if your text is vertical.
+
+Not sure? The [live demo](https://jeterchou.github.io/cj-typo-zh-tw/) tests your current browser and font. As Safari and Firefox add support, fewer sites will need this package, and removing it does not change your text.
+
+Chrome and Edge support native `text-spacing-trim` from version 123. Support was checked on [Can I use](https://caniuse.com/mdn-css_properties_text-spacing-trim) on 27 December 2026.
+
 ## Quick start
 
 1. Download the zip from [Releases](https://github.com/jeterchou/cj-typo-zh-tw/releases) and put its `src` folder in your site, for example as `cj-typo`.
