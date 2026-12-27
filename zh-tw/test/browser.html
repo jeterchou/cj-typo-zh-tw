@@ -36,6 +36,106 @@ function positions(box) {
   return out;
 }
 
+// 把 GPOS 的 halt 功能改名，做出「不支援原生擠壓」的同一套字型。
+function withoutHalt(buffer) {
+  const bytes = new Uint8Array(buffer.slice(0)); const view = new DataView(bytes.buffer);
+  const tag = (at) => String.fromCharCode(...bytes.subarray(at, at + 4));
+  for (let t = 0; t < view.getUint16(4); t += 1) {
+    if (tag(12 + 16 * t) !== 'GPOS') continue;
+    const gpos = view.getUint32(12 + 16 * t + 8); const list = gpos + view.getUint16(gpos + 6);
+    for (let f = 0; f < view.getUint16(list); f += 1) {
+      const at = list + 2 + 6 * f;
+      if (['halt', 'chws'].includes(tag(at))) bytes.set([120, 120, 120, 120], at);
+    }
+  }
+  return bytes.buffer;
+}
+
+// 相鄰兩字從前一字起點到後一字終點的寬度（em），逐一以字型大小換算。
+function pairWidth(box, pair) {
+  const chars = []; const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walker.nextNode());) for (let i = 0; i < n.length; i += 1) chars.push([n, i]);
+  const at = chars.map(([n, i]) => n.data[i]).join('').indexOf(pair);
+  const left = ([n, i]) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return r.getBoundingClientRect().left; };
+  return (left(chars[at + 2]) - left(chars[at])) / 100;
+}
+
+/** 關閉範圍、多字型、字距、略過、語言與窄欄（beta.2 回歸測試）。 */
+async function regions(native) {
+  const source = await (await fetch(FONT)).arrayBuffer();
+  document.fonts.add(await new FontFace('NoHalt', withoutHalt(source)).load());
+  document.fonts.add(await new FontFace('Mixed', source, { weight: '400' }).load());
+  document.fonts.add(await new FontFace('Mixed', withoutHalt(source), { weight: '700' }).load());
+  const TEXT = '他說：「好」，讀《甲》『乙』走。」了？」了【丙】》了';
+  const WANT = { '：「': 1.5, '」，': 1.5, '》『': 1.5, '】》': 1.5, '。」': 2, '？」': 2 };
+  const put = (html) => { stage.removeAttribute('style'); stage.style.cssText = 'font-size:100px;white-space:nowrap;text-autospace:no-autospace'; stage.innerHTML = html; return stage.firstElementChild; };
+  const check = (box, label, want = WANT, extra = 0) => { for (const [pair, width] of Object.entries(want)) equal(pairWidth(box, pair), width + extra, `${label} ${pair}`); };
+  const raw = Object.fromEntries(Object.keys(WANT).map((pair) => [pair, 2]));
+  const lang = 'lang="zh-Hant-TW"';
+  for (const font of ['Probe', 'NoHalt']) {
+    const style = `style="font-family:${font}"`;
+    // lang 與 data-cjt 在同一個元素。
+    check(put(markHtml(`<p ${lang} data-cjt="marks" ${style}>${TEXT}</p>`)), `${font} 同元素 marks`);
+    check(put(markHtml(`<div data-cjt="marks"><p ${lang} ${style}>${TEXT}</p></div>`)), `${font} 內層 lang`);
+    let box = put(`<p ${lang} ${style}>${TEXT}</p>`);
+    markDom(box, { force: true }); check(box, `${font} force`);
+    if (native) equal(getComputedStyle(box).getPropertyValue('text-spacing-trim'), 'space-all', `${font} 關閉原生`);
+    markDom(box); check(box, `${font} 自動`);
+    // 手動的 marks 不會被移除，也不會漏擠。
+    box = put(`<div data-cjt="marks"><p ${lang} ${style}>${TEXT}</p></div>`);
+    markDom(box); check(box, `${font} 手動 marks 內`); unmarkDom(box); equal(box.dataset.cjt, 'marks', '保留手動 marks');
+    markDom(box.firstElementChild); check(box, `${font} 手動 marks 在外層`);
+  }
+  // 同一個容器混用字型：不同 family、同 family 不同字重、行內元素。
+  for (const [a, b, name] of [['font-family:Probe', 'font-family:NoHalt', '不同字型'], ['font-family:NoHalt', 'font-family:Probe', '不同字型反向'],
+    ['font-family:Mixed', 'font-family:Mixed;font-weight:700', '不同字重'], ['font-family:Mixed;font-weight:700', 'font-family:Mixed;font-weight:400', '不同字重反向']]) {
+    const html = `<article ${lang} style="${a}"><p>${TEXT}</p><h2 style="font-size:100px;${b}">${TEXT}</h2><p>走<b style="${b}">${TEXT}</b></p><h2 ${lang} style="font-size:100px;${b}">${TEXT}</h2></article>`;
+    const box = put(html);
+    const count = markDom(box); const once = box.outerHTML;
+    [...box.children].forEach((part, i) => { if (i < 4) check(part, `${name} ${i}`); });
+    equal(markDom(box), count, `${name} 重複執行`); equal(box.outerHTML, once, `${name} 重複執行結果`);
+    unmarkDom(box); equal(box.outerHTML, put(html).outerHTML, `${name} 還原`);
+  }
+  // 組合跨越字型邊界。
+  for (const [a, b] of [['Probe', 'NoHalt'], ['NoHalt', 'Probe']]) for (const [x, y] of ['：「', '」，', '」「', '『「', '」』']) {
+    const box = put(`<p ${lang} style="font-family:${a}">甲${x}<b style="font-weight:400;font-family:${b}">${y}乙</b></p>`);
+    markDom(box); check(box, `跨字型 ${a}→${b}`, { [x + y]: 1.5 });
+  }
+  // 字型載入後重跑：先不支援，換成支援的字型後改回原生。
+  let box = put(`<p ${lang} style="font-family:NoHalt">${TEXT}</p>`); markDom(box);
+  box.style.fontFamily = 'Probe'; markDom(box); check(box, '換字型後重跑'); equal(box.dataset.cjt, native ? undefined : 'auto', '換字型後的屬性');
+  // 字距：每個字元仍加上完整字距，擠壓量不變。
+  for (const spacing of [0.03, 0.07]) for (const force of [false, true]) {
+    box = put(`<p ${lang} style="font-family:Probe;letter-spacing:${spacing}em">${TEXT}</p>`);
+    markDom(box, { force }); check(box, `字距 ${spacing} ${force}`, WANT, 2 * spacing);
+  }
+  // data-cjt-skip：原生、markDom、markHtml 都不調整，內層另標 lang 也一樣。
+  for (const inner of [TEXT, `<b style="font-weight:400" ${lang}>${TEXT}</b>`]) {
+    const html = `<p ${lang} style="font-family:Probe"><span data-cjt-skip>${inner}</span></p>`;
+    check(put(html), 'skip 原生', raw); check(put(markHtml(html)), 'skip markHtml', raw);
+    box = put(html); equal(markDom(box, { force: true }), 0, 'skip markDom 標記數'); check(box, 'skip markDom', raw);
+  }
+  // 語言：只有 zh-Hant、zh-TW 及其子標籤會標記。
+  for (const [code, on] of [['zh-TW', true], ['zh-Hant-TW', true], ['en', false], ['ja', false], ['', false]]) {
+    box = put(`<p lang="${code}" style="font-family:Probe">${TEXT}</p>`); equal(markDom(box, { force: true }) > 0, on, `lang ${code}`);
+  }
+  // 動態加入段落後重跑。
+  box = put(`<div ${lang} style="font-family:NoHalt"><p>${TEXT}</p></div>`); markDom(box);
+  box.insertAdjacentHTML('beforeend', `<p>${TEXT}</p>`); markDom(box); check(box.lastElementChild, '動態段落'); check(box.firstElementChild, '原有段落');
+  // 360px 窄欄：行首的開始括號維持全形，文字不超出左緣。
+  const long = '在手機窄欄閱讀時，如果「開引號剛好落在行首」或「閉引號與句號落在行尾。」換行邊界會影響整段。他說：「好」，「再看一次！」（是嗎？）「走吧」。';
+  for (const font of ['Probe', 'NoHalt']) for (let width = 320; width <= 400; width += 8) {
+    box = put(`<p ${lang} style="font:18px/1.8 ${font};white-space:normal;margin:0;width:${width}px">${long}</p>`); markDom(box);
+    const start = box.getBoundingClientRect().left; let line = -1; let bad = '';
+    const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walker.nextNode());) for (let i = 0; i < n.length; i += 1) {
+      const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const q = [...r.getClientRects()].at(-1);
+      if (q.top > line + 9) { line = q.top; if (Math.abs(q.left - start) > 0.5 || ('「『（《'.includes(n.data[i]) && q.width < 17) || '，。」！？）'.includes(n.data[i])) bad += n.data[i]; }
+    }
+    equal(bad, '', `窄欄 ${font} ${width}px`);
+  }
+}
+
 window.run = async () => {
   document.fonts.add(await new FontFace('Probe', `url(${JSON.stringify(FONT)})`).load());
   stage.style.fontFamily = 'Probe';
@@ -92,6 +192,7 @@ window.run = async () => {
   equal(markDom(stage), native ? 1 : 2, '！？ 的 DOM 標記數');
   const forced = show('m', '台」「台'); markDom(stage, { force: true });
   equal(forced.getBoundingClientRect().width / 100, 3.5, '強制標記'); unmarkDom(stage);
+  await regions(native);
   stage.innerHTML = '';
   return { native, checks, failures, ua: navigator.userAgent };
 };

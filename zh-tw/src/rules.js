@@ -16,6 +16,9 @@ export function shouldTrim(first, second) {
   return false;
 }
 
+/** 需要擠壓時，收掉空白的是後面的開始括號（true），或前面的結束括號（false）。 */
+export const trimsSecond = (second) => OPEN.has(second);
+
 /**
  * ！？ 與括號相鄰時，是否收掉括號外側的半個字寬：「！「」「」？」要收，「？」」不收（！？ 置中，中間沒有括號的空白）。
  * 依據是《中文排版需求》「夾注符號與其他符號連續排列」的原則；瀏覽器原生不處理這一項。
