@@ -1,9 +1,12 @@
 /* CJ-Typo zh-TW：標點擠壓與中西文間距。原生 CSS 優先。 */
-[lang]:lang(zh-Hant), [lang]:lang(zh-TW) {
+/* :where() 讓這條規則的權重為 0，下面的關閉規則即使寫在同一個元素上也會生效。 */
+:where([lang]:lang(zh-Hant), [lang]:lang(zh-TW)) {
   text-spacing-trim: normal;
   text-autospace: normal;
 }
-:is(code, kbd, pre, samp):is(:lang(zh-Hant), :lang(zh-TW)) {
+/* 程式碼、程式碼編輯器與 data-cjt-skip 不調整，內層另外標示 lang 的元素也一樣。 */
+:is(code, kbd, pre, samp, [data-cjt-skip], .ace_editor, .CodeMirror, .monaco-editor):is(:lang(zh-Hant), :lang(zh-TW)),
+:is(code, kbd, pre, samp, [data-cjt-skip], .ace_editor, .CodeMirror, .monaco-editor) [lang]:is(:lang(zh-Hant), :lang(zh-TW)) {
   text-spacing-trim: space-all;
   text-autospace: no-autospace;
 }
@@ -14,9 +17,9 @@
   .cjt-trim { --cjt-trim: .5em; }
 }
 /* 字型沒有 halt 時（例如部分系統字型），支援 text-spacing-trim 的瀏覽器也不會擠壓。
-   在容器加 data-cjt="marks" 會關閉原生擠壓，一律改用標記。markDom 會自動判斷。 */
-[data-cjt="marks"], [data-cjt="marks"] [lang] { text-spacing-trim: space-all; }
-[data-cjt="marks"] .cjt-trim { --cjt-trim: .5em; }
+   在容器加 data-cjt="marks" 會關閉原生擠壓，一律改用標記。markDom 會自動判斷，並在需要的元素加上 data-cjt="auto"。 */
+:is([data-cjt="marks"], [data-cjt="auto"]), :is([data-cjt="marks"], [data-cjt="auto"]) [lang] { text-spacing-trim: space-all; }
+:is([data-cjt="marks"], [data-cjt="auto"]) .cjt-trim { --cjt-trim: .5em; }
 
 /* ！？ 與括號相鄰：瀏覽器原生不處理，一律由標記調整。 */
 .cjt-trim-always { --cjt-trim: .5em; }

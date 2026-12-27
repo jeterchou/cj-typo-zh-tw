@@ -38,7 +38,7 @@ test('跨行內元素判斷，遇到區塊、換行與略過的元素則中斷',
 
 test('不更動程式碼、屬性、字元實體、其他語言與指定略過的內容', () => {
   for (const same of ['<code>，「</code>', '<p title="，「 > 」，">甲</p>', '<script>"<p>，「"</script>', '<style>a::before{content:"，「"}</style>', '，&amp;「', '<p lang="ja">，「</p>',
-    '<p data-cjt-skip>，「</p>', '<svg><path d=""/><text>，「</text></svg>']) assert.equal(brief(same), same);
+    '<p data-cjt-skip>，「</p>', '<div contenteditable>，「</div>', '<svg><path d=""/><text>，「</text></svg>']) assert.equal(brief(same), same);
   assert.equal(brief('<i class="x">，「</i>', { lang: 'zh-TW', skip: (tag) => tag.includes('"x"') }), '<i class="x">，「</i>');
   assert.equal(brief('<svg><g/></svg>，「'), '<svg><g/></svg>[，-]「');
   assert.equal(brief('，「', {}), '，「');

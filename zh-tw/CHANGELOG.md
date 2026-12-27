@@ -1,5 +1,25 @@
 # 變更紀錄
 
+## 0.1.0-beta.2（候選版本，尚未發布）
+
+修正
+
+- `lang` 與 `data-cjt="marks"` 在同一個元素，或對有 `lang` 的元素使用 `markDom(element, { force: true })` 時，Chrome 與 Edge 會重複收窄，兩個標點合計只剩 1 個字寬。現在恢復為 1.5 個字寬。Safari 與 Firefox 不受影響。
+- 同一個容器混用不同字型時，`markDom` 改為依每組標點實際使用的字型判斷，不再漏收或重複收窄。
+- `data-cjt-skip` 現在也會關閉原生擠壓與中西文間距，與說明一致。先前只略過標記。
+- `markDom` 與 `unmarkDom` 不再改動沒有標記的節點。先前會合併整個範圍的文字節點，即使加了 `data-cjt-skip`，範圍內的 Vue、React 元件仍可能更新失敗。
+- CodeMirror、Ace、Monaco 編輯器預設略過；`markHtml` 也會略過 `contenteditable`。
+- 隱藏中的區塊（例如分頁）也能正確判斷字型。
+
+調整
+
+- `markDom` 自動加上的屬性改為 `data-cjt="auto"`。手動加上的 `data-cjt="marks"` 會保留，範圍內一律使用標記。
+- 基礎語言規則的選擇器權重降為 0，網站自己的 `text-spacing-trim` 與 `text-autospace` 設定會優先。
+- Demo 增加範例文字、字級、字距、容器寬度，以及四種括號各自的光學校正。預設仍全部關閉。
+- Demo 的空隙數值改以頁面實際的字寬與擠壓量計算；Canvas 與頁面的字型或字寬不一致時，標示為無法可靠量測。原生支援改為逐組標點實測。
+
+已在 Chromium 159、Firefox 162、WebKitGTK 2.52.6 測試。macOS 的 Safari 與 Windows 的 Edge 尚未實機測試。
+
 ## 0.1.0-beta.1
 
 第一個公開測試版。API 與規則在正式版之前仍可能調整。

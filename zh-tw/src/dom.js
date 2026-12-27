@@ -1,49 +1,119 @@
 // 瀏覽器使用：瀏覽器與字型已能原生擠壓時，只標記原生不處理的部分（！？ 與括號相鄰，以及光學校正）。
 // 不要用在由 React、Vue 等框架管理的節點；那些內容請改用 markHtml。
-import { markClass, matchesLang } from './rules.js';
+import { markClass, matchesLang, shouldTrim, trimsSecond } from './rules.js';
 
-const SKIP = 'code,kbd,math,pre,samp,script,select,style,svg,template,textarea,noscript,[data-cjt-skip],[contenteditable]';
+const SKIP = 'code,kbd,math,pre,samp,script,select,style,svg,template,textarea,noscript,[data-cjt-skip],[contenteditable],.ace_editor,.CodeMirror,.monaco-editor';
 
-/** 這個元素目前的字型是否真的會原生擠壓。只看 CSS.supports 不夠：字型沒有 halt 時，瀏覽器不會擠壓。 */
-export function trimsNatively(element) {
-  if (!CSS.supports('text-spacing-trim', 'normal')) return false;
-  const probe = document.createElement('span');
-  probe.textContent = '」「';
-  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:100px;letter-spacing:0;text-spacing-trim:normal';
-  element.append(probe);
-  const trimmed = probe.getBoundingClientRect().width;
-  probe.style.setProperty('text-spacing-trim', 'space-all');
-  const full = probe.getBoundingClientRect().width;
-  probe.remove();
-  return full - trimmed > 25;
+// 會影響「用哪個字型、字型功能是否開啟」的屬性。字級不影響，量測時固定為 100px。
+const FONT = ['font-family', 'font-weight', 'font-style', 'font-stretch', 'font-size-adjust', 'font-synthesis', 'font-optical-sizing',
+  'font-kerning', 'font-variant', 'font-feature-settings', 'font-variation-settings', 'font-language-override', 'text-rendering'];
+const supported = () => CSS.supports('text-spacing-trim', 'normal');
+
+/**
+ * 一次量測多組相鄰標點在各自字型下是否會原生擠壓。直接量實際的字元，所以字型未載入、缺字而換用其他字型時也準確。
+ * 先全部加入再一起讀取，只觸發一次排版。放在 body，所以隱藏中的區塊（分頁、摺疊選單）也能正確量測。
+ */
+function measure(queries) {
+  const box = document.createElement('span');
+  box.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;letter-spacing:0;text-indent:0;writing-mode:horizontal-tb';
+  for (const { font, lang, pair } of queries) {
+    for (const trim of ['normal', 'space-all']) {
+      const probe = document.createElement('span');
+      probe.textContent = pair;
+      probe.lang = lang;
+      FONT.forEach((name, i) => probe.style.setProperty(name, font[i]));
+      probe.style.setProperty('font-size', '100px');
+      probe.style.setProperty('display', 'inline-block');
+      probe.style.setProperty('text-spacing-trim', trim);
+      box.append(probe);
+    }
+  }
+  document.body.append(box);
+  const widths = [...box.children].map((probe) => probe.getBoundingClientRect().width);
+  box.remove();
+  return queries.map((_, i) => widths[2 * i + 1] - widths[2 * i] > 25);
 }
+
+const query = (element, pair) => {
+  const style = getComputedStyle(element);
+  return { font: FONT.map((name) => style.getPropertyValue(name)), lang: element.closest('[lang]')?.lang ?? '', pair };
+};
+
+/** 這組標點（預設為 」「）在這個元素目前的字型下是否真的會原生擠壓，不代表其他組合。只看 CSS.supports 不夠：字型沒有 halt 時，瀏覽器不會擠壓。 */
+export function trimsNatively(element, pair = '」「') {
+  return supported() && measure([query(element, pair)])[0];
+}
+
+// markDom 建立的 span，以及切開後新增的文字節點；還原時只合併這些節點。
+const OWN = new WeakSet();
 
 /** 移除 markDom 加上的標記，並合併被切開的文字節點。 */
 export function unmarkDom(root) {
-  if (root.dataset.cjt === 'marks') delete root.dataset.cjt;
+  for (const box of [root, ...root.querySelectorAll('[data-cjt="auto"]')]) if (box.dataset.cjt === 'auto') delete box.dataset.cjt;
   for (const span of root.querySelectorAll('span.cjt')) {
-    const parent = span.parentNode;
+    if (span.isContentEditable && !root.isContentEditable) continue; // 編輯器中的內容不更動
+    const text = span.firstChild;
+    const next = span.nextSibling;
+    const known = OWN.has(span);
     span.replaceWith(...span.childNodes);
-    parent.normalize();
+    if (text?.nodeType !== Node.TEXT_NODE) continue;
+    // 只合併切開過的文字節點。不使用 normalize()：它會一併移除框架放置的空白節點，造成後續更新失敗。
+    const joins = (node) => node?.nodeType === Node.TEXT_NODE && node.data !== '';
+    const before = text.previousSibling;
+    let head = text;
+    if (joins(before) && (!known || OWN.has(text))) { before.appendData(text.data); text.remove(); head = before; }
+    if (joins(next) && head.nextSibling === next && (!known || OWN.has(next))) { head.appendData(next.data); next.remove(); }
   }
 }
 
+const MANUAL = '[data-cjt="marks"]';
+
+/** 決定哪些組合要用標記（marked），並在需要關閉原生擠壓的元素加上 data-cjt="auto"。 */
+function chooseMarks(root, pairs, force) {
+  if (!pairs.length) return;
+  const all = () => {
+    for (const pair of pairs) pair.marked = true;
+    if (!root.closest(MANUAL)) root.dataset.cjt = 'auto';
+  };
+  if (force || !supported() || root.closest(MANUAL)) { all(); return; }
+  const queries = new Map();
+  const styles = new Map();
+  for (const pair of pairs) {
+    if (pair.owner.closest(MANUAL)) continue;
+    if (!styles.has(pair.owner)) styles.set(pair.owner, query(pair.owner));
+    const text = pair.first.char + pair.second.char;
+    const key = JSON.stringify([styles.get(pair.owner), text]);
+    if (!queries.has(key)) queries.set(key, { ...styles.get(pair.owner), pair: text });
+    pair.key = key;
+  }
+  const keys = [...queries.keys()];
+  const native = new Map(measure([...queries.values()]).map((value, i) => [keys[i], value]));
+  const failed = new Set(pairs.filter((pair) => pair.key && !native.get(pair.key)).map((pair) => pair.owner));
+  // 全部都不支援時，只需要在 root 加一個屬性。
+  if (failed.size && !keys.some((key) => native.get(key))) { all(); return; }
+  for (const box of failed) if (!box.parentElement.closest('[data-cjt="auto"]')) box.dataset.cjt = 'auto';
+  for (const pair of pairs) pair.marked = Boolean(pair.owner.closest(`${MANUAL},[data-cjt="auto"]`));
+}
+
 /**
- * 使用網頁字型時，請在 document.fonts.ready 之後呼叫；判斷以 root 的字型為準。
+ * 使用網頁字型時，請在 document.fonts.ready 之後呼叫。同一個 root 內可以混用不同字型，會分別判斷。
+ * 已有 data-cjt="marks" 的範圍一律使用標記。
  * @param {HTMLElement} root
  * @param {{langs?: string[], exclamation?: boolean, optical?: boolean, force?: boolean, skip?: string}} [options] skip：另外要略過的選擇器
  * @returns {number} 標記數量
  */
 export function markDom(root, options = {}) {
   unmarkDom(root);
-  const native = !options.force && trimsNatively(root);
   const skip = options.skip ? `${SKIP},${options.skip}` : SKIP;
-  const found = [];
+  const pairs = [];
   let line = [];
   const flush = () => {
     for (let i = 0; i + 1 < line.length; i += 1) {
-      const cls = markClass(line[i].char, line[i + 1].char, { ...options, trim: !native });
-      if (cls) found.push({ ...line[i], cls });
+      const [first, second] = [line[i], line[i + 1]];
+      if (!markClass(first.char, second.char, options)) continue;
+      // 實際收窄的那個字元所在的元素，決定原生擠壓是否生效。
+      const trims = options.trim !== false && shouldTrim(first.char, second.char);
+      pairs.push({ first, second, trims, owner: (trimsSecond(second.char) ? second : first).node.parentElement });
     }
     line = [];
   };
@@ -66,18 +136,27 @@ export function markDom(root, options = {}) {
     if (!inline) flush();
   };
   if (root.closest(skip)) return 0;
-  if (!native) root.dataset.cjt = 'marks';
   walk(root, matchesLang(root.closest('[lang]')?.lang, options.langs));
   flush();
+  chooseMarks(root, pairs.filter((pair) => pair.trims), options.force);
+  const found = [];
+  for (const { first, second, trims, marked } of pairs) {
+    const cls = markClass(first.char, second.char, { ...options, trim: trims && marked });
+    if (!cls) continue;
+    // 前一字元在關閉範圍之外（例如「：<b>「」），.cjt-trim 不會生效，改用一律生效的類別。
+    const outside = marked && supported() && !first.node.parentElement.closest(`${MANUAL},[data-cjt="auto"]`);
+    found.push({ ...first, cls: outside ? cls.replace(/\bcjt-trim(?!-)/, 'cjt-trim-always') : cls });
+  }
   // 由後往前切，前面的位置才不會改變。
   for (const { node, index, char, cls } of found.reverse()) {
-    const target = node.splitText(index);
-    target.splitText(char.length);
+    const target = index ? node.splitText(index) : node;
+    if (index) OWN.add(target);
+    if (target.length > char.length) OWN.add(target.splitText(char.length));
     const span = document.createElement('span');
+    OWN.add(span);
     span.className = cls;
     target.replaceWith(span);
     span.append(target);
   }
-  root.normalize();
   return found.length;
 }
