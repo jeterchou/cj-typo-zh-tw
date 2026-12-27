@@ -24,20 +24,33 @@ import { markDom } from './src/dom.js';
 document.fonts.ready.then(() => markDom(document.body)); // 已能原生擠壓時，只標記原生不處理的部分
 ```
 
+`markDom` 傳回標記數量，`unmarkDom(root)` 可還原。動態加入內容或更換字型後，再執行一次 `markDom` 即可，不會重複標記。
+
 | 選項 | 說明 |
 | --- | --- |
 | `langs` | 處理的語言，預設 `['zh-Hant', 'zh-TW']`，包含其子標籤 |
 | `lang` | 只有 `markHtml`：片段沒有 `lang` 屬性時的語言 |
-| `skip` | 額外略過的內容；`markHtml` 為函式，`markDom` 為選擇器 |
+| `skip` | 額外略過標記的內容；`markHtml` 為函式，`markDom` 為選擇器。不影響原生 CSS |
 | `exclamation` | 調整 `！？` 與括號相鄰的空白，預設 `true` |
 | `optical` | 加上光學校正標記，預設 `false` |
 | `force` | 只有 `markDom`：一律使用標記，不採用原生擠壓 |
 
-元素加上 `data-cjt-skip` 可略過。`code`、`pre`、`svg` 等內容本來就不處理。
+元素加上 `data-cjt-skip` 可完全略過，原生擠壓、中西文間距與標記都不套用。`skip` 選項只略過標記，要連原生 CSS 一起關閉，請使用 `data-cjt-skip`。`code`、`kbd`、`pre`、`samp` 也完全略過；`svg`、`textarea` 等內容不加標記。
+
+### 語言標籤
+
+只有 `lang` 為 `zh-Hant`、`zh-TW` 或其子標籤（例如 `zh-Hant-TW`）的內容會處理。沒有 `lang`，或模板預設成 `lang="en"` 的頁面不會有任何變化，請先修正 `<html lang>`。文章中的外文段落另外標示 `lang`，就不會被當成中文處理。
 
 ### 字型沒有 `halt` 時
 
 Chrome 與 Edge 需要字型的 `halt` 功能才能原生擠壓，部分系統字型沒有這項功能。`markDom` 會實際量測並自動改用標記。使用 `markHtml` 又以系統字型為主時，請在 `<html>` 加上 `data-cjt="marks"`，所有瀏覽器都會改用標記。
+
+### 同一頁使用多種字型
+
+標題、內文、引文可以使用不同字型。`markDom` 會依每組標點實際使用的字型分別量測，包含字重不同與缺字時換用其他字型的情況。需要標記的元素會加上 `data-cjt="auto"`，只在該範圍關閉原生擠壓；`unmarkDom` 會移除它，但不會移除你自己加上的 `data-cjt="marks"`。
+
+- 量測的是執行當下的字型。字型較晚載入時，請在載入後再執行一次。
+- `markHtml` 在建置時無法得知字型。頁面混用有 `halt` 與沒有 `halt` 的字型時，請使用 `data-cjt="marks"`，可以加在 `<html>`，也可以只加在該區塊。
 
 ## 規則
 
@@ -64,6 +77,6 @@ Chrome 與 Edge 需要字型的 `halt` 功能才能原生擠壓，部分系統�
 
 ```sh
 npm test               # 規則與 HTML 標記
-npm run test:browser   # 需安裝 playwright；BROWSERS=chromium 可指定引擎，FONT=字型檔 可離線執行
+npm run test:browser   # 需安裝 playwright；BROWSERS=chromium 可指定引擎，FONT=字型檔（OTF 或 TTF）可離線執行
 npm run demo           # 產生 demo/dist/index.html，可直接開啟
 ```

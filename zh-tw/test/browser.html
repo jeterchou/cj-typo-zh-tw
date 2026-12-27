@@ -119,6 +119,12 @@ async function regions(native) {
   for (const [code, on] of [['zh-TW', true], ['zh-Hant-TW', true], ['en', false], ['ja', false], ['', false]]) {
     box = put(`<p lang="${code}" style="font-family:Probe">${TEXT}</p>`); equal(markDom(box, { force: true }) > 0, on, `lang ${code}`);
   }
+  // 隱藏中的區塊：判斷結果要和顯示時相同。
+  for (const font of ['Probe', 'NoHalt']) {
+    box = put(`<div ${lang} style="display:none;font-family:${font}"><p>${TEXT}</p></div>`); markDom(box.firstElementChild);
+    equal(box.firstElementChild.dataset.cjt, native && font === 'Probe' ? undefined : 'auto', `隱藏區塊 ${font}`);
+    box.style.display = 'block'; check(box, `隱藏後顯示 ${font}`);
+  }
   // 動態加入段落後重跑。
   box = put(`<div ${lang} style="font-family:NoHalt"><p>${TEXT}</p></div>`); markDom(box);
   box.insertAdjacentHTML('beforeend', `<p>${TEXT}</p>`); markDom(box); check(box.lastElementChild, '動態段落'); check(box.firstElementChild, '原有段落');

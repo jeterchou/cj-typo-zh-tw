@@ -10,7 +10,7 @@ Full-width punctuation marks each take up one character width, so two in a row l
 
 **[Live demo](https://jeterchou.github.io/cj-typo-zh-tw/)** · [Download](https://github.com/jeterchou/cj-typo-zh-tw/releases) · [Full documentation (Traditional Chinese)](zh-tw/README.md)
 
-> This is a public beta (0.1.0-beta.1). The API and rules may still change. It is not on npm yet.
+> This is a public beta (0.1.0-beta.2). The API and rules may still change. It is not on npm yet.
 
 ## Features
 
@@ -48,14 +48,16 @@ const output = markHtml(html);
 | --- | --- |
 | `langs` | Languages to process, including their subtags. Default: `['zh-Hant', 'zh-TW']` |
 | `lang` | `markHtml` only: the language of a fragment that has no `lang` attribute |
-| `skip` | Extra content to skip: a function for `markHtml`, a selector for `markDom` |
+| `skip` | Extra content to leave unmarked: a function for `markHtml`, a selector for `markDom`. Native CSS still applies there |
 | `exclamation` | Adjust `！` and `？` next to brackets. Default: `true` |
 | `optical` | Add markup for optional optical spacing. Default: `false` |
 | `force` | `markDom` only: always use markup, never native trimming |
 
-Add `data-cjt-skip` to an element to leave it alone.
+Add `data-cjt-skip` to an element to turn off everything there, including native trimming and spacing.
 
-If you use `markHtml` with system fonts, add `data-cjt="marks"` to `<html>`. Chrome and Edge can only trim natively when the font has `halt`, and some system fonts do not.
+Only content whose `lang` is `zh-Hant`, `zh-TW` or one of their subtags is processed. A page can mix fonts: `markDom` measures each one and uses markup only where native trimming does not work. Run it again after fonts load late or content changes.
+
+If you use `markHtml` with system fonts, add `data-cjt="marks"` to `<html>`. Chrome and Edge can only trim natively when the font has `halt`, and some system fonts do not. The attribute also works on a single section.
 
 ## Is this a standard?
 
@@ -63,7 +65,7 @@ It is a style choice, not a requirement. The W3C [Requirements for Chinese Text 
 
 ## Browser support
 
-Tested in Chromium 159, Firefox 162 and WebKitGTK 2.52.6. The Safari app on macOS and iOS has not been fully tested. Horizontal text only.
+Tested in Chromium 159, Firefox 162 and WebKitGTK 2.52.6. The punctuation rules of the previous beta were checked by hand in Safari on iPhone. Safari on macOS and Edge on Windows have not been tested on real devices. Horizontal text only.
 
 ## Relationship to CJ-Typo
 

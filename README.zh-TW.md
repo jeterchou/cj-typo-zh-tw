@@ -10,7 +10,7 @@
 
 **[線上 Demo](https://jeterchou.github.io/cj-typo-zh-tw/)** ・ [下載](https://github.com/jeterchou/cj-typo-zh-tw/releases) ・ [完整說明](zh-tw/README.md)
 
-> 目前是公開測試版（0.1.0-beta.1），API 與規則仍可能調整，尚未發布到 npm。
+> 目前是公開測試版（0.1.0-beta.2），API 與規則仍可能調整，尚未發布到 npm。
 
 ## 特色
 
@@ -35,6 +35,8 @@
 </head>
 ```
 
+`lang` 必須是 `zh-Hant`、`zh-TW` 或其子標籤，否則不會處理。頁面可以混用不同字型，會分別判斷。
+
 靜態網站也可以在建置時處理，讀者的瀏覽器就不必執行程式：
 
 ```js
@@ -50,7 +52,7 @@ const output = markHtml(html);
 
 ## 瀏覽器支援
 
-已在 Chromium 159、Firefox 162、WebKitGTK 2.52.6 通過測試。macOS 與 iOS 的 Safari App 尚未完整測試。目前只支援橫排。
+已在 Chromium 159、Firefox 162、WebKitGTK 2.52.6 通過自動測試，iPhone 的 Safari 已由人工確認前一版的標點規則。macOS 的 Safari 與 Windows 的 Edge 尚未實機測試。目前只支援橫排。
 
 ## 與原專案的關係
 

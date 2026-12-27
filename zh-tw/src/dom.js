@@ -11,16 +11,16 @@ const supported = () => CSS.supports('text-spacing-trim', 'normal');
 
 /**
  * 一次量測多組相鄰標點在各自字型下是否會原生擠壓。直接量實際的字元，所以字型未載入、缺字而換用其他字型時也準確。
- * 先全部加入再一起讀取，只觸發一次排版。
+ * 先全部加入再一起讀取，只觸發一次排版。放在 body，所以隱藏中的區塊（分頁、摺疊選單）也能正確量測。
  */
-function measure(root, queries) {
+function measure(queries) {
   const box = document.createElement('span');
-  box.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;letter-spacing:0;text-indent:0';
+  box.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;letter-spacing:0;text-indent:0;writing-mode:horizontal-tb';
   for (const { font, lang, pair } of queries) {
     for (const trim of ['normal', 'space-all']) {
       const probe = document.createElement('span');
       probe.textContent = pair;
-      if (lang) probe.lang = lang;
+      probe.lang = lang;
       FONT.forEach((name, i) => probe.style.setProperty(name, font[i]));
       probe.style.setProperty('font-size', '100px');
       probe.style.setProperty('display', 'inline-block');
@@ -28,7 +28,7 @@ function measure(root, queries) {
       box.append(probe);
     }
   }
-  root.append(box);
+  document.body.append(box);
   const widths = [...box.children].map((probe) => probe.getBoundingClientRect().width);
   box.remove();
   return queries.map((_, i) => widths[2 * i + 1] - widths[2 * i] > 25);
@@ -41,7 +41,7 @@ const query = (element, pair) => {
 
 /** 這個元素目前的字型是否真的會原生擠壓。只看 CSS.supports 不夠：字型沒有 halt 時，瀏覽器不會擠壓。 */
 export function trimsNatively(element) {
-  return supported() && measure(element, [query(element, '」「')])[0];
+  return supported() && measure([query(element, '」「')])[0];
 }
 
 /** 移除 markDom 加上的標記，並合併被切開的文字節點。 */
@@ -75,7 +75,7 @@ function chooseMarks(root, pairs, force) {
     pair.key = key;
   }
   const keys = [...queries.keys()];
-  const native = new Map(measure(root, [...queries.values()]).map((value, i) => [keys[i], value]));
+  const native = new Map(measure([...queries.values()]).map((value, i) => [keys[i], value]));
   const failed = new Set(pairs.filter((pair) => pair.key && !native.get(pair.key)).map((pair) => pair.owner));
   // 全部都不支援時，只需要在 root 加一個屬性。
   if (failed.size && !keys.some((key) => native.get(key))) { all(); return; }
