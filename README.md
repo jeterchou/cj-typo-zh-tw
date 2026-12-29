@@ -34,7 +34,7 @@ Punctuation on the web deserves the same care as in books and magazines. For bas
 
 **Vertical text works too.** From 0.1.0-beta.3, text set with `writing-mode: vertical-rl` and similar follows the same rules. Native trimming in Chrome and Edge skips colons and semicolons next to brackets in vertical text, such as `：「`, so use the package if you want them to match.
 
-**Optical spacing is separate.** Everything above is about basic punctuation compression. Optical spacing is an optional, advanced adjustment that also reduces the space outside a single bracket. It is off by default. Native punctuation trimming does not include it, so you need the package only if you want it.
+**Optical spacing is separate.** Everything above is about basic punctuation compression. Optical spacing is an optional, advanced adjustment that also reduces the space outside a single bracket. It is off by default. Once on, it takes 0.2em off each group, and you can set each group to less, to `0em`, or to a negative value to open the space up. Native punctuation trimming does not include it, so you need the package only if you want it.
 
 Not sure? The [live demo](https://jeterchou.github.io/cj-typo-zh-tw/) tests your current browser with the font you select. As Safari and Firefox add support, fewer sites will need this package, and removing it does not change your text.
 
@@ -71,7 +71,7 @@ const output = markHtml(html);
 | `lang` | `markHtml` only: the language of a fragment that has no `lang` attribute |
 | `skip` | Extra content to leave unmarked: a function for `markHtml`, a selector for `markDom`. Native CSS still applies there |
 | `exclamation` | Adjust `！` and `？` next to brackets. Default: `true` |
-| `optical` | Add markup for optional optical spacing. Default: `false` |
+| `optical` | Turn on optical spacing; also load `optical.css`. Adjust it with `--cjt-optical-angle`, `--cjt-optical-corner`, `--cjt-optical-paren` and `--cjt-optical-pair`. Default: `false` |
 | `force` | `markDom` only: always use markup, never native trimming |
 
 Add `data-cjt-skip` to an element to turn off everything there, including native trimming and spacing.

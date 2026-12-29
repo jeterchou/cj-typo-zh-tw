@@ -212,6 +212,30 @@ async function vertical(native, chars) {
   }
 }
 
+/** 視覺校正：開啟後預設收 0.2em，可以改小、設為 0，或用負值拉開；橫排與直排相同。 */
+function optical() {
+  const GROUPS = { angle: ['台《台》台', 5, 2], corner: ['台「台」台', 5, 2], paren: ['台（台）台', 5, 2], pair: ['台」「台', 3.5, 1] };
+  for (const mode of ['horizontal-tb', 'vertical-rl']) for (const font of ['Probe', 'NoVhal', 'NoHalt']) {
+    const length = (text, settings, optical = true) => {
+      stage.removeAttribute('style');
+      stage.innerHTML = `<div lang="zh-Hant-TW" style="${settings}"><p style="display:inline-block;white-space:nowrap;margin:0;font:100px ${font};writing-mode:${mode};text-autospace:no-autospace">${text}</p></div>`;
+      const box = stage.querySelector('p'); markDom(box, { optical });
+      const { width, height } = box.getBoundingClientRect(); return (mode === 'horizontal-tb' ? width : height) / 100;
+    };
+    for (const [name, [text, base, gaps]] of Object.entries(GROUPS)) {
+      const label = `視覺校正 ${mode} ${font} ${name}`;
+      equal(length(text, '', false), base, `${label} 未開啟`);
+      equal(length(text, ''), base - 0.2 * gaps, `${label} 預設`);
+      // 父層字級不同時，仍以標點自己的字級計算。沒有 @property 的舊瀏覽器不接受沒有單位的 0。
+      for (const [value, em] of [['.1em', 0.1], ['.3em', 0.3], ['0em', 0], ['-.1em', -0.1], ['-.25em', -0.25], ...(window.CSSPropertyRule ? [['0', 0]] : [])]) {
+        equal(length(text, `font-size:20px;--cjt-optical-${name}:${value}`), base - em * gaps, `${label} ${value}`);
+      }
+    }
+    // 各組互不影響：只改一組，其他仍是預設值。
+    equal(length('台《台》台「台」台', '--cjt-optical-angle:0em'), 8.6, `視覺校正 ${mode} ${font} 分別設定`);
+  }
+}
+
 window.run = async () => {
   document.fonts.add(await new FontFace('Probe', `url(${JSON.stringify(FONT)})`).load());
   stage.style.fontFamily = 'Probe';
@@ -239,7 +263,8 @@ window.run = async () => {
   }
 
   // 視覺校正：未設定時不變；設定後只加上設定值。
-  equal(em(mark('台「台」台', { optical: true })), 5, '視覺校正預設');
+  equal(em(mark('台「台」台')), 5, '沒有開啟視覺校正');
+  equal(em(mark('台「台」台', { optical: true })), 4.6, '視覺校正預設 0.2em');
   stage.style.setProperty('--cjt-optical-corner', '.1em');
   equal(em(mark('台「台」台', { optical: true })), 4.8, '視覺校正 0.1em');
   stage.style.setProperty('--cjt-optical-pair', '.1em');
@@ -270,6 +295,7 @@ window.run = async () => {
   equal(forced.getBoundingClientRect().width / 100, 3.5, '強制標記'); unmarkDom(stage);
   await regions(native);
   await vertical(native, chars);
+  optical();
   stage.innerHTML = '';
   return { native, checks, failures, ua: navigator.userAgent };
 };

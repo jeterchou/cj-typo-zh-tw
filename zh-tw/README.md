@@ -32,7 +32,7 @@ document.fonts.ready.then(() => markDom(document.body)); // 已能原生擠壓�
 | `lang` | 只有 `markHtml`：片段沒有 `lang` 屬性時的語言 |
 | `skip` | 額外略過標記的內容；`markHtml` 為函式，`markDom` 為選擇器。不影響原生 CSS |
 | `exclamation` | 調整 `！？` 與括號相鄰的空白，預設 `true` |
-| `optical` | 加上視覺校正標記，預設 `false` |
+| `optical` | 開啟視覺校正，需載入 `src/optical.css`，預設 `false` |
 | `force` | 只有 `markDom`：一律使用標記，不採用原生擠壓 |
 
 元素加上 `data-cjt-skip` 可完全略過，原生擠壓、中西文間距與標記都不套用。`skip` 選項只略過標記，要連原生 CSS 一起關閉，請使用 `data-cjt-skip`。`code`、`kbd`、`pre`、`samp` 也完全略過；CodeMirror、Ace、Monaco 編輯器也是。`svg`、`textarea`、`contenteditable` 等內容不加標記。
@@ -72,7 +72,32 @@ Chrome 與 Edge 需要字型的 `halt` 功能才能原生擠壓，部分系統�
 
 ## 視覺校正
 
-單一括號外側的空白，例如 `文「`，規範沒有要求縮減。想調整時載入 `src/optical.css`、開啟 `optical: true`，並依自己的字型設定 `--cjt-optical-angle`、`--cjt-optical-corner`、`--cjt-optical-paren`、`--cjt-optical-pair`。預設全部為 0，本專案不提供建議值。
+單一括號外側的空白，例如 `文「`，規範沒有要求縮減，因此預設關閉。想調整時做兩件事：
+
+1. 載入 `src/optical.css`。
+2. 在 `markDom` 或 `markHtml` 使用 `optical: true`。
+
+```html
+<link rel="stylesheet" href="/cj-typo/zh-tw.css">
+<link rel="stylesheet" href="/cj-typo/optical.css">
+<script type="module">
+  import { markDom } from '/cj-typo/dom.js';
+  document.fonts.ready.then(() => markDom(document.body, { optical: true }));
+</script>
+```
+
+開啟後，每組括號外側預設各收 0.2 個字寬。這是以 Noto Sans TC 比較後選定的視覺偏好，不是排版標準，其他字型可能需要不同的數值。四組可以分別設定，沒設定的維持 0.2：
+
+```css
+:root {
+  --cjt-optical-angle: .1em;   /* 書名號《》〈〉：收少一點 */
+  --cjt-optical-corner: 0em;   /* 直角引號「」『』：不收 */
+  --cjt-optical-paren: -.1em;  /* 圓括號與其他括號：拉開，比原本更寬 */
+  --cjt-optical-pair: .2em;    /* 結束括號接開始括號，例如 」「 */
+}
+```
+
+數值越大越緊，`0em` 不收，負值拉開。橫排與直排都適用，也可以只設定在某個區塊。
 
 ## 已知限制
 
