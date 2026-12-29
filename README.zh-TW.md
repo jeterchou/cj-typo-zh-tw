@@ -10,7 +10,7 @@
 
 **[線上 Demo](https://jeterchou.github.io/cj-typo-zh-tw/)** ・ [下載](https://github.com/jeterchou/cj-typo-zh-tw/releases) ・ [完整說明](zh-tw/README.md)
 
-> 目前是公開測試版（0.1.0-beta.2），API 與規則仍可能調整，尚未發布到 npm。
+> 目前是公開測試版（0.1.0-beta.3），API 與規則仍可能調整，尚未發布到 npm。
 
 ## 特色
 
@@ -32,7 +32,7 @@
 
 **不需要的情況：** 讀者只用 Chrome 或 Edge，字型也支援，而且不在意 `！？` 與括號之間的空白；或設計上要讓每個標點維持一個字寬。
 
-**目前不支援：** 直排。
+**直排也適用。** 從 0.1.0-beta.3 起，`writing-mode: vertical-rl` 等直排文字使用相同的規則。Chrome 與 Edge 的原生功能在直排不處理冒號、分號與括號相鄰，例如 `：「`；需要一致時請使用套件。
 
 **視覺校正是另一件事。** 以上說的都是基本的標點壓縮。視覺校正是進階的選用功能，會再縮減單一括號外側的空白，預設關閉。瀏覽器原生的標點擠壓不包含這項調整，想用才需要套件。
 
@@ -73,7 +73,7 @@ const output = markHtml(html);
 
 ## 瀏覽器支援
 
-0.1.0-beta.2 已在 Chromium 159、Firefox 162、WebKitGTK 2.52.6 通過自動化測試。iPhone 的 Safari 是另外以人工確認，適用版本為 0.1.0-beta.1 的標點規則，不包含 beta.2 的變更。macOS 的 Safari 與 Windows 的 Edge 尚未實機測試。目前只支援橫排。
+0.1.0-beta.3 已在 Chromium 159、Firefox 162、WebKitGTK 2.52.6 通過自動化測試。iPhone 的 Safari 是另外以人工確認，適用版本為 0.1.0-beta.1 的標點規則，不包含之後的變更與直排。macOS 的 Safari 與 Windows 的 Edge 尚未實機測試。自動化測試包含橫排與直排。
 
 ## 相較於原始 CJ-Typo 的改善
 
@@ -101,11 +101,12 @@ const output = markHtml(html);
 
 - 由 React、Vue 等框架管理的區塊仍需加上 `data-cjt-skip`。
 - 編輯器相容性只在 Chromium 實測過 CodeMirror 5 與 6、Ace、Monaco、Quill 與 `textarea`，不代表所有編輯器與版本。
+- 直排只處理標點擠壓。縱中橫、直排引號的轉換與注音不在範圍內。
 - 中西文間距只使用瀏覽器原生功能。原專案能以程式補上間距，本專案沒有這項備援。
 
 ### 不在支援範圍
 
-簡體中文、日文與直排。Issue #23 中關於簡體標點的部分，本專案沒有修正；需要簡體中文或日文時，請使用[原專案](README.upstream.md)。
+簡體中文與日文。Issue #23 中關於簡體標點的部分，本專案沒有修正；需要簡體中文或日文時，請使用[原專案](README.upstream.md)。
 
 ## 與原專案的關係
 

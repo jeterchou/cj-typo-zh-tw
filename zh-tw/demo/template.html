@@ -199,7 +199,7 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 <tr><td>Chrome、Edge，字型不支援</td><td>不處理</td><td>需要</td></tr>
 <tr><td>Chrome、Edge，字型支援</td><td>處理大部分，不含 <span class="keep">！「</span> 與 <span class="keep">」？</span></td><td>要一併縮減 ！？ 時需要</td></tr>
 </tbody></table>
-<p class="text" data-mark>有兩種情況不需要使用：讀者都使用 Chrome 或 Edge、字型也支援，而且 ！？ 與括號之間可以維持原寬；或設計上要求每個標點都佔一個字寬。目前只支援橫排。</p>
+<p class="text" data-mark>有兩種情況不需要使用：讀者都使用 Chrome 或 Edge、字型也支援，而且 ！？ 與括號之間可以維持原寬；或設計上要求每個標點都佔一個字寬。直排也適用相同的規則。</p>
 <p class="small">字型是否支援，以實測為準，與是不是系統字型無關。iPhone 上的 Chrome 通常使用和 Safari 相同的核心，結果也相同。支援狀態依 <a href="https://caniuse.com/mdn-css_properties_text-spacing-trim">Can I use</a> 於 2026 年 12 月 27 日查核。Safari 與 Firefox 日後若支援，需要套件的情況會減少；屆時移除套件，不影響文字內容。</p>
 </div></section>
 
@@ -216,7 +216,7 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 
 <section class="row"><h2>專案來源與測試範圍</h2><div class="stack">
 <p class="text" data-mark><a href="https://github.com/hiugiak/cj-typo">CJ-Typo</a> 由 Zhou Xiaojie 於 2020 年公開，同時支援簡體中文、正體中文與日文。本專案是它的 Fork，針對台灣正體中文與現在的瀏覽器重新實作。台灣常用的標點組合列為預設規則，字型沒有 halt 功能時也能縮減，並預設略過常見的網頁文字編輯器。需要簡體中文或日文，請使用原專案。</p>
-<p class="text" data-mark>0.1.0-beta.2 以 Chromium 159、Firefox 162 與 WebKitGTK 2.52.6 通過自動化測試。iPhone 的 Safari 另以人工確認，適用版本為 0.1.0-beta.1 的標點規則。Mac 的 Safari 與 Windows 的 Edge 尚未實機測試。</p>
+<p class="text" data-mark>0.1.0-beta.3 以 Chromium 159、Firefox 162 與 WebKitGTK 2.52.6 通過自動化測試。iPhone 的 Safari 另以人工確認，適用版本為 0.1.0-beta.1 的標點規則。Mac 的 Safari 與 Windows 的 Edge 尚未實機測試。</p>
 <p class="ui">專案改作　Jeter Chou<br>原始專案　Zhou Xiaojie<br>授權條款　<a href="https://github.com/jeterchou/cj-typo-zh-tw/blob/master/LICENSE">MIT</a></p>
 </div></section>
 </main>

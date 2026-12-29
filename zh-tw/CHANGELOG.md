@@ -1,5 +1,15 @@
 # 變更紀錄
 
+## 0.1.0-beta.3
+
+新增
+
+- 支援直排（`writing-mode: vertical-rl`、`vertical-lr` 等）的標點擠壓，規則與橫排相同，同一頁可以混用。`markDom` 改為依文字的實際方向量測；先前一律以橫排量測，直排在 Chrome 與 Edge 會漏收部分標點。
+- Chrome 與 Edge 原生不處理直排的冒號、分號與括號相鄰（例如 `：「`），現在由標記補足，與橫排一致。使用 `markHtml` 時，直排區塊請加上 `data-cjt="marks"`。
+- `markDom` 不更動縱中橫（`text-combine-upright: all`）的內容。
+
+橫排的結果不變。自動化測試：Chromium 159、Firefox 162、WebKitGTK 2.52。直排尚未在 iPhone 與 Mac 實機測試。
+
 ## 0.1.0-beta.2
 
 修正

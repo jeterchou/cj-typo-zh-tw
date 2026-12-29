@@ -1,6 +1,6 @@
 # CJ-Typo zh-TW
 
-台灣正體中文（橫排）的標點擠壓與中西文間距。CSS 原生優先，缺少支援時以標記補足。目前為公開測試版，API 與規則仍可能調整，見[變更紀錄](CHANGELOG.md)。
+台灣正體中文（橫排與直排）的標點擠壓與中西文間距。CSS 原生優先，缺少支援時以標記補足。目前為公開測試版，API 與規則仍可能調整，見[變更紀錄](CHANGELOG.md)。
 
 本目錄是在 [hiugiak/cj-typo](https://github.com/hiugiak/cj-typo)（MIT，Copyright (c) 2020 Zhou Xiaojie）的 Fork 上新寫的程式，上游的 `src/` 沒有更動。新增部分同樣採 MIT 授權。
 
@@ -45,6 +45,14 @@ document.fonts.ready.then(() => markDom(document.body)); // 已能原生擠壓�
 
 Chrome 與 Edge 需要字型的 `halt` 功能才能原生擠壓，部分系統字型沒有這項功能。`markDom` 會實際量測並自動改用標記。使用 `markHtml` 又以系統字型為主時，請在 `<html>` 加上 `data-cjt="marks"`，所有瀏覽器都會改用標記。
 
+### 直排
+
+`writing-mode` 為 `vertical-rl`、`vertical-lr` 等直排的文字，規則與橫排相同，不需要另外設定。同一頁可以混用橫排與直排，`markDom` 會依每組標點的實際方向分別量測。執行後才切換方向時，請再執行一次 `markDom`。
+
+- Chrome 與 Edge 的原生擠壓在直排需要字型的 `vhal` 功能，而且不處理冒號、分號與括號相鄰（例如 `：「`、`」；`）。`markDom` 會自動改用標記補足。
+- 使用 `markHtml` 時，請在直排的區塊加上 `data-cjt="marks"`，否則這些組合在 Chrome 與 Edge 不會收窄。
+- `text-combine-upright: all`（縱中橫）的內容，`markDom` 不會更動。縱中橫的設定、引號轉換與注音不在本專案範圍。
+
 ### 同一頁使用多種字型
 
 標題、內文、引文可以使用不同字型。`markDom` 會依每組標點實際使用的字型分別量測，包含字重不同與缺字時換用其他字型的情況。需要標記的元素會加上 `data-cjt="auto"`，只在該範圍關閉原生擠壓；`unmarkDom` 會移除它，但不會移除你自己加上的 `data-cjt="marks"`。
@@ -68,7 +76,7 @@ Chrome 與 Edge 需要字型的 `halt` 功能才能原生擠壓，部分系統�
 
 ## 已知限制
 
-- 只支援橫排。
+- 直排只在瀏覽器引擎以自動化測試確認，尚未在 iPhone 與 Mac 實機測試。
 - `markDom` 會加入 `span`，不適合由 React、Vue 等框架管理的節點。請只對文章容器執行，或在框架的掛載點加上 `data-cjt-skip`；框架的內容可以先用 `markHtml` 處理，再以 HTML 輸出。
 - `markHtml` 需要標籤成對的 HTML。
 - WebKit 若剛好在 `，「` 之間換行，行尾的逗號可能超出約 0.09em。

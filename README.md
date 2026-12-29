@@ -10,7 +10,7 @@ Full-width punctuation marks each take up one character width, so two in a row l
 
 **[Live demo](https://jeterchou.github.io/cj-typo-zh-tw/)** · [Download](https://github.com/jeterchou/cj-typo-zh-tw/releases) · [Full documentation (Traditional Chinese)](zh-tw/README.md)
 
-> This is a public beta (0.1.0-beta.2). The API and rules may still change. It is not on npm yet.
+> This is a public beta (0.1.0-beta.3). The API and rules may still change. It is not on npm yet.
 
 ## Features
 
@@ -32,7 +32,7 @@ Punctuation on the web deserves the same care as in books and magazines. For bas
 
 **You do not need it** if all readers use Chrome or Edge with a supporting font and you do not mind the gap between `！？` and brackets, or if your design keeps every mark at full width.
 
-**Not supported yet:** vertical text.
+**Vertical text works too.** From 0.1.0-beta.3, text set with `writing-mode: vertical-rl` and similar follows the same rules. Native trimming in Chrome and Edge skips colons and semicolons next to brackets in vertical text, such as `：「`, so use the package if you want them to match.
 
 **Optical spacing is separate.** Everything above is about basic punctuation compression. Optical spacing is an optional, advanced adjustment that also reduces the space outside a single bracket. It is off by default. Native punctuation trimming does not include it, so you need the package only if you want it.
 
@@ -78,7 +78,7 @@ Add `data-cjt-skip` to an element to turn off everything there, including native
 
 Only content whose `lang` is `zh-Hant`, `zh-TW` or one of their subtags is processed. A page can mix fonts: `markDom` measures each one and uses markup only where native trimming does not work. Run it again after fonts load late or content changes. Add `data-cjt-skip` to areas that React or Vue manages.
 
-If you use `markHtml` with system fonts, add `data-cjt="marks"` to `<html>`. Chrome and Edge can only trim natively when the font has `halt`, and some system fonts do not. The attribute also works on a single section.
+If you use `markHtml` with system fonts or vertical text, add `data-cjt="marks"` to `<html>`. Chrome and Edge can only trim natively when the font has `halt`, and some system fonts do not; in vertical text they also skip pairs such as `：「`. The attribute also works on a single section.
 
 ## Is this a standard?
 
@@ -86,7 +86,7 @@ It is a style choice, not a requirement. The W3C [Requirements for Chinese Text 
 
 ## Browser support
 
-0.1.0-beta.2 passed automated tests in Chromium 159, Firefox 162 and WebKitGTK 2.52.6. Safari on iPhone was checked separately by hand; that check applies to the punctuation rules in 0.1.0-beta.1, not to the changes in beta.2. Safari on macOS and Edge on Windows have not been tested on real devices. Horizontal text only.
+0.1.0-beta.3 passed automated tests in Chromium 159, Firefox 162 and WebKitGTK 2.52.6. Safari on iPhone was checked separately by hand; that check applies to the punctuation rules in 0.1.0-beta.1, not to later changes or vertical text. Safari on macOS and Edge on Windows have not been tested on real devices. The automated tests cover horizontal and vertical text.
 
 ## Improvements over the original CJ-Typo
 
@@ -114,11 +114,12 @@ It is a style choice, not a requirement. The W3C [Requirements for Chinese Text 
 
 - Areas managed by React, Vue or similar frameworks still need `data-cjt-skip`.
 - Editor compatibility was tested only in Chromium, with CodeMirror 5 and 6, Ace, Monaco, Quill and `textarea`. It does not cover every editor or version.
+- In vertical text, only punctuation compression is handled. Tate-chu-yoko, converting quotation marks and bopomofo are out of scope.
 - Spacing between Chinese and Latin text relies on native browser support. The original can add it with a script; this project has no such fallback.
 
 ### Out of scope
 
-Simplified Chinese, Japanese and vertical text. This project does not address the Simplified Chinese punctuation cases in Issue #23. For Simplified Chinese or Japanese, use the [original project](README.upstream.md).
+Simplified Chinese and Japanese. This project does not address the Simplified Chinese punctuation cases in Issue #23. For Simplified Chinese or Japanese, use the [original project](README.upstream.md).
 
 ## Relationship to CJ-Typo
 

@@ -1,6 +1,6 @@
 {
   "name": "cj-typo-zh-tw",
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0-beta.3",
   "private": true,
   "description": "台灣正體中文的標點擠壓與中西文間距：CSS 原生優先，附跨瀏覽器備援",
   "type": "module",

@@ -7,21 +7,26 @@ const SKIP = 'code,kbd,math,pre,samp,script,select,style,svg,template,textarea,n
 // 會影響「用哪個字型、字型功能是否開啟」的屬性。字級不影響，量測時固定為 100px。
 const FONT = ['font-family', 'font-weight', 'font-style', 'font-stretch', 'font-size-adjust', 'font-synthesis', 'font-optical-sizing',
   'font-kerning', 'font-variant', 'font-feature-settings', 'font-variation-settings', 'font-language-override', 'text-rendering'];
+// 會影響擠壓方向與結果的書寫方向。直行用的是字型的 vhal，而且 Chrome 在直行不處理冒號、分號與括號相鄰，所以要依實際方向量測。
+const FLOW = ['writing-mode', 'text-orientation'];
+const PROPS = [...FONT, ...FLOW];
 const supported = () => CSS.supports('text-spacing-trim', 'normal');
 
+const isVertical = (mode) => /^(vertical|sideways)-/.test(mode ?? '');
+
 /**
- * 一次量測多組相鄰標點在各自字型下是否會原生擠壓。直接量實際的字元，所以字型未載入、缺字而換用其他字型時也準確。
+ * 一次量測多組相鄰標點在各自字型與書寫方向下是否會原生擠壓。直接量實際的字元，所以字型未載入、缺字而換用其他字型時也準確。
  * 先全部加入再一起讀取，只觸發一次排版。放在 body，所以隱藏中的區塊（分頁、摺疊選單）也能正確量測。
  */
 function measure(queries) {
   const box = document.createElement('span');
-  box.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;letter-spacing:0;text-indent:0;writing-mode:horizontal-tb';
+  box.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;letter-spacing:0;text-indent:0';
   for (const { font, lang, pair } of queries) {
     for (const trim of ['normal', 'space-all']) {
       const probe = document.createElement('span');
       probe.textContent = pair;
       probe.lang = lang;
-      FONT.forEach((name, i) => probe.style.setProperty(name, font[i]));
+      PROPS.forEach((name, i) => probe.style.setProperty(name, font[i]));
       probe.style.setProperty('font-size', '100px');
       probe.style.setProperty('display', 'inline-block');
       probe.style.setProperty('text-spacing-trim', trim);
@@ -29,17 +34,20 @@ function measure(queries) {
     }
   }
   document.body.append(box);
-  const widths = [...box.children].map((probe) => probe.getBoundingClientRect().width);
+  const widths = [...box.children].map((probe, i) => {
+    const { width, height } = probe.getBoundingClientRect();
+    return isVertical(queries[i >> 1].mode) ? height : width;
+  });
   box.remove();
   return queries.map((_, i) => widths[2 * i + 1] - widths[2 * i] > 25);
 }
 
 const query = (element, pair) => {
   const style = getComputedStyle(element);
-  return { font: FONT.map((name) => style.getPropertyValue(name)), lang: element.closest('[lang]')?.lang ?? '', pair };
+  return { font: PROPS.map((name) => style.getPropertyValue(name)), mode: style.writingMode, lang: element.closest('[lang]')?.lang ?? '', pair };
 };
 
-/** 這組標點（預設為 」「）在這個元素目前的字型下是否真的會原生擠壓，不代表其他組合。只看 CSS.supports 不夠：字型沒有 halt 時，瀏覽器不會擠壓。 */
+/** 這組標點（預設為 」「）在這個元素目前的字型與書寫方向下是否真的會原生擠壓，不代表其他組合。只看 CSS.supports 不夠：字型沒有 halt 時，瀏覽器不會擠壓。 */
 export function trimsNatively(element, pair = '」「') {
   return supported() && measure([query(element, pair)])[0];
 }
@@ -125,8 +133,10 @@ export function markDom(root, options = {}) {
       return;
     }
     if (node.nodeType !== Node.ELEMENT_NODE || node.localName === 'wbr') return;
-    const { display, position, float } = getComputedStyle(node);
+    const { display, position, float, writingMode, textCombineUpright } = getComputedStyle(node);
     if (display === 'none') return;
+    // 縱中橫：整組佔一個字的位置，拆開會破壞排版。
+    if (textCombineUpright === 'all' && isVertical(writingMode)) { flush(); return; }
     const inline = (display === 'inline' && position !== 'absolute' && position !== 'fixed' && float === 'none' && node.localName !== 'br'
       && !/^(img|video|audio|canvas|iframe|object|embed|input|button)$/.test(node.localName)) || display === 'contents';
     if (!inline || node.matches(skip)) flush();
