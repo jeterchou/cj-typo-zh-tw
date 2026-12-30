@@ -25,6 +25,8 @@ p:empty{display:none}
 .small,.ui{font:.875rem/1.75 var(--sans)}.small{color:var(--grey);max-width:44em}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 2rem;padding:1.6rem 0;font:.9375rem/1.6 var(--sans)}
 header nav{display:flex;gap:1.5rem}header span{color:var(--grey);margin-inline-start:.6em}
+/* 本版變更：版號與這一版新增的內容，各自連到頁內可以操作的位置。 */
+.news{display:flex;flex-wrap:wrap;gap:0 2rem;border-block:1px solid var(--rule);margin-bottom:1.6rem;padding:.35rem 0}.news p,.news ul{display:flex;flex-wrap:wrap;gap:0 1.25rem;margin:0;padding:0;list-style:none}.news :is(p,li a){display:flex;align-items:center;min-height:2.25rem}.news strong{font-weight:600}.news p span{color:var(--grey)}
 /* 間距分三級：章節 --chapter、段落 --para、標籤與資料 --near；章內的小節用 --group。
    每一節：左欄標題，右欄內容。
    欄寬一律 minmax(0,1fr)：自動欄寬會被樣張設定的寬度撐開，連帶撐開整頁。 */
@@ -110,8 +112,10 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 @media (min-width:56rem) and (max-width:75rem){.settings,.acts{grid-template-columns:1fr}}
 @media (max-width:22.4rem){fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}fieldset label{height:2.5rem}}
 </style>
-<header><div>CJ-Typo zh-TW<span>{{version}}</span></div>
+<header><div>CJ-Typo zh-TW</div>
 <nav><a href="https://github.com/jeterchou/cj-typo-zh-tw/blob/master/zh-tw/README.md">使用說明</a><a href="https://github.com/jeterchou/cj-typo-zh-tw/releases">下載</a><a href="https://github.com/jeterchou/cj-typo-zh-tw">GitHub</a></nav></header>
+<section class="news ui" aria-label="本版變更"><p><strong>{{version}}</strong><span id="release">本版變更</span></p>
+<ul><li><a href="#compare" id="to-vertical">支援直排</a></li><li><a href="#spacing">括號與文字的間距</a></li><li><a href="https://github.com/jeterchou/cj-typo-zh-tw/blob/master/zh-tw/CHANGELOG.md">變更紀錄</a></li></ul></section>
 <main>
 <section class="row top">
 <div><h1><span>CJ Typographer</span> <span>zh-TW</span></h1>
@@ -169,24 +173,6 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 <dl class="ui" id="status"></dl></section>
 </div></section>
 
-<section class="row" id="differs"><h2>與原專案的差異</h2><div class="stack">
-<p class="lead" data-mark data-serif>原專案 CJ-Typo 的標點擠壓在直排沒有效果，也沒有調整括號與文字間距的設定。CJ-Typo zh-TW 補上這兩項。</p>
-<figure class="trio">
-<section><h3>未調整</h3><div class="off fit"><p>她說<mark>：「</mark>讀過《山城<mark>》。」</mark></p><p>太好了<mark>！「</mark>走吧」她笑著</p><p>還有《海風<mark>》、「</mark>渡船」嗎</p></div></section>
-<section><h3>標點擠壓</h3><div class="fit" data-mark><p>她說<mark>：「</mark>讀過《山城<mark>》。」</mark></p><p>太好了<mark>！「</mark>走吧」她笑著</p><p>還有《海風<mark>》、「</mark>渡船」嗎</p></div></section>
-<section><h3>加上視覺校正</h3><div class="fit" data-mark data-default><p>她說<mark>：「</mark>讀過《山城<mark>》。」</mark></p><p>太好了<mark>！「</mark>走吧」她笑著</p><p>還有《海風<mark>》、「</mark>渡船」嗎</p></div></section>
-</figure>
-<p class="small">青色標示相鄰標點合計的長度，變短表示留白已縮減。視覺校正使用預設值，再縮減括號與文字之間的留白 0.2 個字寬。</p>
-<table>
-<thead><tr><th>項目</th><th>原專案</th><th class="keep">CJ-Typo zh-TW</th></tr></thead>
-<tbody data-mark>
-<tr><td>直排的相鄰標點</td><td>維持原寬</td><td>與橫排相同，縮減半個字寬</td></tr>
-<tr><td>括號與文字的間距</td><td>沒有這項設定</td><td>可選用，能縮減也能拉開</td></tr>
-<tr><td>字型沒有 <code>halt</code> 功能</td><td>不縮減</td><td>可以縮減</td></tr>
-</tbody></table>
-<p class="small">以原專案 <a href="https://github.com/hiugiak/cj-typo/commit/511ce2f">511ce2f</a> 版本，搭配 Noto Sans TC，在 Chromium 159 與 Firefox 162 實測。原專案另外支援簡體中文與日文，本專案沒有。</p>
-</div></section>
-
 <section class="row"><h2>縮減與保留</h2><div class="stack">
 <p class="lead" data-mark data-serif>開始括號的左半、結束括號的右半都是空白。與其他標點相鄰時，這段空白會和旁邊的留白相加，因此縮減半個字寬。</p>
 <p class="small">青色標示兩個相鄰標點合計的寬度，變窄表示留白已縮減。頁首的洋紅色標示縮減的留白。</p>
@@ -199,7 +185,7 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 <table class="rules"><thead><tr><th>調整前</th><th>調整後</th></tr></thead><tbody id="curly"></tbody></table>
 </div></section>
 
-<section class="row"><h2>視覺校正</h2><div class="stack">
+<section class="row" id="spacing"><h2>視覺校正</h2><div class="stack">
 <p class="lead" data-mark data-serif>括號與文字相鄰時，外側仍有留白。視覺校正可以再縮減或拉開這段距離，幅度依字型與版面判斷，不屬於排版規範。</p>
 <p class="text" data-mark>預設關閉，開啟後四組各縮減 0.2 個字寬。滑桿從這個數值開始，往左可以減少、歸零，再往左則會拉開。四組分開設定，並同步套用到「同一段文字」的視覺校正版本。</p>
 <div class="zoom" id="optical"></div>
@@ -239,6 +225,24 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
   document.fonts.ready.then(() =&gt; markDom(document.body));
 &lt;/script&gt;</pre>
 <p class="small">由 React 或 Vue 管理的區塊，請加上 data-cjt-skip。靜態網站也可以在建置時處理，做法見<a href="https://github.com/jeterchou/cj-typo-zh-tw/blob/master/zh-tw/README.md">完整說明</a>。</p>
+</div></section>
+
+<section class="row" id="differs"><h2>與原專案的差異</h2><div class="stack">
+<p class="lead" data-mark data-serif>原專案 CJ-Typo 的標點擠壓在直排沒有效果，也沒有調整括號與文字間距的設定。CJ-Typo zh-TW 補上這兩項。</p>
+<figure class="trio">
+<section><h3>未調整</h3><div class="off fit"><p>她說<mark>：「</mark>讀過《山城<mark>》。」</mark></p><p>太好了<mark>！「</mark>走吧」她笑著</p><p>還有《海風<mark>》、「</mark>渡船」嗎</p></div></section>
+<section><h3>標點擠壓</h3><div class="fit" data-mark><p>她說<mark>：「</mark>讀過《山城<mark>》。」</mark></p><p>太好了<mark>！「</mark>走吧」她笑著</p><p>還有《海風<mark>》、「</mark>渡船」嗎</p></div></section>
+<section><h3>加上視覺校正</h3><div class="fit" data-mark data-default><p>她說<mark>：「</mark>讀過《山城<mark>》。」</mark></p><p>太好了<mark>！「</mark>走吧」她笑著</p><p>還有《海風<mark>》、「</mark>渡船」嗎</p></div></section>
+</figure>
+<p class="small">青色標示相鄰標點合計的長度，變短表示留白已縮減。視覺校正使用預設值，再縮減括號與文字之間的留白 0.2 個字寬。</p>
+<table>
+<thead><tr><th>項目</th><th>原專案</th><th class="keep">CJ-Typo zh-TW</th></tr></thead>
+<tbody data-mark>
+<tr><td>直排的相鄰標點</td><td>維持原寬</td><td>與橫排相同，縮減半個字寬</td></tr>
+<tr><td>括號與文字的間距</td><td>沒有這項設定</td><td>可選用，能縮減也能拉開</td></tr>
+<tr><td>字型沒有 <code>halt</code> 功能</td><td>不縮減</td><td>可以縮減</td></tr>
+</tbody></table>
+<p class="small">以原專案 <a href="https://github.com/hiugiak/cj-typo/commit/511ce2f">511ce2f</a> 版本，搭配 Noto Sans TC，在 Chromium 159 與 Firefox 162 實測。原專案另外支援簡體中文與日文，本專案沒有。</p>
 </div></section>
 
 <section class="row"><h2>專案來源與測試範圍</h2><div class="stack">
@@ -454,6 +458,8 @@ const showWidth = () => {
   $('phone').disabled = upright || Number(input.max) < 320;
 };
 $('width').addEventListener('input', () => { const { value, max } = $('width'); if (isUpright()) line = Number(value); else wanted = value === max ? null : Number(value); showWidth(); });
+// 頁首的「支援直排」直接切到直排樣張。
+$('to-vertical').addEventListener('click', () => { const input = document.querySelector('[name=flow][value=vertical]'); if (!input.checked) input.click(); });
 $('flow').addEventListener('change', () => { document.body.classList.toggle('vertical', Boolean(document.querySelector('[name=flow]:checked').value)); showWidth(); refresh(); });
 new ResizeObserver(showWidth).observe(document.querySelector('.hero'));
 showWidth();
