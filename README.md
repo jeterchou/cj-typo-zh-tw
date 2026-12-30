@@ -86,7 +86,7 @@ It is a style choice, not a requirement. The W3C [Requirements for Chinese Text 
 
 ## Browser support
 
-0.1.0-beta.3 passed automated tests in Chromium 159, Firefox 162 and WebKitGTK 2.52.6. Safari on iPhone was checked separately by hand; that check applies to the punctuation rules in 0.1.0-beta.1, not to later changes or vertical text. Safari on macOS and Edge on Windows have not been tested on real devices. The automated tests cover horizontal and vertical text.
+0.1.0-beta.3 passed automated tests in Chromium 159, Firefox 162 and WebKitGTK 2.52.6. Safari on iPhone was checked separately by hand; that check applies to the punctuation rules in 0.1.0-beta.1, not to later changes or vertical text. Safari on macOS and Edge on Windows have not been tested on real devices. The automated tests cover horizontal and vertical text. In WebKitGTK they confirm only the length of vertical spacing, because that port does not rotate brackets in vertical text.
 
 ## Improvements over the original CJ-Typo
 
@@ -106,7 +106,13 @@ It is a style choice, not a requirement. The W3C [Requirements for Chinese Text 
 
 ### New typographic features
 
-- Optional advanced optical spacing, set separately for book title marks, corner brackets, parentheses and adjacent brackets. Off by default.
+- **Punctuation compression in vertical text.** The original relies on the font's `halt` feature, which has no effect in vertical text, so adjacent marks keep their full width. Here vertical and horizontal text follow the same rules.
+- **Space between brackets and text.** The original has no setting for this. Optical spacing here can reduce or widen it, set separately for book title marks, corner brackets, parentheses and adjacent brackets. Off by default.
+
+![Vertical text in three states: unadjusted, compressed, and with optical spacing. Adjacent marks take less length, and the space between brackets and text is reduced further](docs/zh-tw/images/vertical.png)
+
+Also new:
+
 - Diagnostics for browser and font support.
 - An interactive comparison demo with controls for font, size, letter spacing and width.
 

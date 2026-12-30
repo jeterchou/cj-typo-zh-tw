@@ -101,7 +101,8 @@ Chrome 與 Edge 需要字型的 `halt` 功能才能原生擠壓，部分系統�
 
 ## 已知限制
 
-- 直排只在瀏覽器引擎以自動化測試確認，尚未在 iPhone 與 Mac 實機測試。
+- 直排在 iPhone 只以 Noto Sans TC 看過一次畫面，系統字型與 Mac 尚未實機測試。
+- Linux 的 WebKitGTK 在直排不會改用括號的直排字形，括號沒有轉向，縮減後會和相鄰的字重疊。因此 WebKitGTK 的直排測試只能確認間距長度，不能代表 Safari 的畫面。
 - `markDom` 會加入 `span`，不適合由 React、Vue 等框架管理的節點。請只對文章容器執行，或在框架的掛載點加上 `data-cjt-skip`；框架的內容可以先用 `markHtml` 處理，再以 HTML 輸出。
 - `markHtml` 需要標籤成對的 HTML。
 - WebKit 若剛好在 `，「` 之間換行，行尾的逗號可能超出約 0.09em。
