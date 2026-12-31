@@ -47,8 +47,10 @@ b.cut{position:absolute;background:var(--cut)}.key{display:inline-block;width:.7
 
 /* 樣張 */
 [data-sample]{font-family:var(--sample,var(--sans));font-size:var(--size,20px);line-height:1.9;letter-spacing:var(--spacing,normal);inline-size:var(--width,auto);max-inline-size:100%}
-/* 直排：樣張本身可以左右捲動，從右邊第一行開始；行長由滑桿決定。 */
-.vertical [data-sample]{writing-mode:vertical-rl;width:fit-content;max-width:100%;max-inline-size:none;overflow-x:auto}
+/* 直排：樣張本身可以左右捲動，從右邊第一行開始，靠容器右側排列；行長由滑桿決定，手機欄寬不適用。 */
+.vertical #phone{display:none}
+.vertical [data-sample]{writing-mode:vertical-rl;width:fit-content;max-width:100%;max-inline-size:none;align-self:flex-end;overflow-x:auto}
+.vertical .panels>*{justify-self:end;align-self:start}.vertical .columns section{display:flex;flex-direction:column}
 [data-sample] p+p{margin-block-start:.9em}[data-sample] h4{font:600 1.2em/1.6 var(--sans);margin:0;margin-block-end:.4em}
 :is(.narrow,.vertical) [data-sample]{border-inline-end:1px solid var(--rule)}
 .columns{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--group) var(--gap)}.columns .small{margin-bottom:.75rem}
@@ -167,7 +169,7 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 <section><h3>CJ-Typo zh-TW</h3><p class="small" id="mark-note"></p><div data-sample data-mark></div></section>
 <section><h3>加上視覺校正</h3><p class="small" id="optical-note"></p><div data-sample data-mark data-optical></div></section>
 </div>
-<p class="small same">四種處理使用相同的字型、字級、字距、行高、方向與欄寬。</p>
+<p class="small same">四種處理使用相同的字型、字級、字距、行高、方向與<span id="same-width">欄寬</span>。</p>
 <section class="env group"><h3>目前環境</h3>
 <p id="verdict" role="status"></p>
 <dl class="ui" id="status"></dl></section>
@@ -247,7 +249,7 @@ dl.layers>div{display:grid;grid-template-columns:1fr 2fr;gap:var(--gap)}
 
 <section class="row"><h2>專案來源與測試範圍</h2><div class="stack">
 <p class="text" data-mark><a href="https://github.com/hiugiak/cj-typo">CJ-Typo</a> 由 Zhou Xiaojie 於 2020 年公開，同時支援簡體中文、正體中文與日文。本專案是它的 Fork，針對台灣正體中文與現在的瀏覽器重新實作。台灣常用的標點組合列為預設規則，字型沒有 halt 功能時也能縮減，並預設略過常見的網頁文字編輯器。需要簡體中文或日文，請使用原專案。</p>
-<p class="text" data-mark>0.1.0-beta.3 在 Mac 的 Safari 27.2、Windows 的 Edge 159、iPhone 模擬器的 Safari 26.2，以及 Chromium 159、Firefox 162 與 WebKitGTK 2.52.6 通過自動化測試。Safari 與 Edge 的直排畫面另以截圖檢查。實體 iPhone 只確認過 0.1.0-beta.1 的標點規則。直排在 WebKitGTK 只確認間距長度。</p>
+<p class="text" data-mark>0.1.0-beta.3 在 Mac 的 Safari 27.2、Windows 的 Edge 159、iPhone 模擬器的 Safari 26.2，以及 Chromium 159、Firefox 162 與 WebKitGTK 2.52.6 通過自動化測試。Safari 與 Edge 的直排畫面另以截圖檢查。實體 iPhone 已在 App 內建的瀏覽畫面確認系統黑體的直排，Safari App 只確認過 0.1.0-beta.1 的標點規則。直排在 WebKitGTK 只確認間距長度。</p>
 <p class="ui">專案改作　Jeter Chou<br>原始專案　Zhou Xiaojie<br>授權條款　<a href="https://github.com/jeterchou/cj-typo-zh-tw/blob/master/LICENSE">MIT</a></p>
 </div></section>
 </main>
@@ -454,7 +456,7 @@ const showWidth = () => {
   document.body.classList.toggle('narrow', !full && !upright);
   root.setProperty('--width', full ? 'auto' : `${input.value}px`);
   document.querySelector('output[for=width]').textContent = full ? '填滿' : `${input.value}px`;
-  $('width-name').textContent = upright ? '行長' : '欄寬';
+  $('width-name').textContent = $('same-width').textContent = upright ? '行長' : '欄寬';
   $('phone').disabled = upright || Number(input.max) < 320;
 };
 $('width').addEventListener('input', () => { const { value, max } = $('width'); if (isUpright()) line = Number(value); else wanted = value === max ? null : Number(value); showWidth(); });
