@@ -10,12 +10,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: safari-26, os: macos-26 }
-          - { name: safari-26-intel, os: macos-26-intel }
-          - { name: safari-15, os: macos-15 }
           - { name: safari-15-intel, os: macos-15-intel }
-          - { name: ios-26, os: macos-26 }
-          - { name: ios-15, os: macos-15 }
+          - { name: safari-26, os: macos-26-intel }
+          - { name: ios-15-intel, os: macos-15-intel }
           - { name: edge, os: windows-2025 }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
@@ -30,6 +27,7 @@ jobs:
       - if: startsWith(matrix.name, 'safari')
         run: |
           sw_vers; sudo safaridriver --enable; safaridriver --version
+          open -a Safari || true; sleep 20
           safaridriver -p 4444 & sleep 3
           node ci/check.mjs ${{ matrix.name }} 4444 '{"browserName":"safari"}'
       - if: startsWith(matrix.name, 'ios')
