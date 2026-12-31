@@ -5,6 +5,8 @@
 <link rel="stylesheet" href="../src/zh-tw.css">
 <link rel="stylesheet" href="../src/optical.css">
 <style>
+/* 測試字型只有一種字重。Safari 的合成粗體會加寬每個字，關閉後才能以 1em 為基準。 */
+:root{font-synthesis:none}
 .m{display:inline-block;white-space:nowrap;font-size:100px;text-autospace:no-autospace}
 .w{font-size:100px;line-height:1.2;text-autospace:no-autospace}
 </style>
@@ -36,8 +38,8 @@ function positions(box) {
   return out;
 }
 
-// 把 GPOS 的 halt 功能改名，做出「不支援原生擠壓」的同一套字型。
-function withoutHalt(buffer) {
+// 把 GPOS 的擠壓功能改名，做出「不支援原生擠壓」的同一套字型。
+function withoutHalt(buffer, tags = ['halt', 'chws', 'vhal', 'vchw']) {
   const bytes = new Uint8Array(buffer.slice(0)); const view = new DataView(bytes.buffer);
   const tag = (at) => String.fromCharCode(...bytes.subarray(at, at + 4));
   for (let t = 0; t < view.getUint16(4); t += 1) {
@@ -45,18 +47,18 @@ function withoutHalt(buffer) {
     const gpos = view.getUint32(12 + 16 * t + 8); const list = gpos + view.getUint16(gpos + 6);
     for (let f = 0; f < view.getUint16(list); f += 1) {
       const at = list + 2 + 6 * f;
-      if (['halt', 'chws'].includes(tag(at))) bytes.set([120, 120, 120, 120], at);
+      if (tags.includes(tag(at))) bytes.set([120, 120, 120, 120], at);
     }
   }
   return bytes.buffer;
 }
 
 // 相鄰兩字從前一字起點到後一字終點的寬度（em），逐一以字型大小換算。
-function pairWidth(box, pair) {
+function pairWidth(box, pair, side = 'left') {
   const chars = []; const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
   for (let n; (n = walker.nextNode());) for (let i = 0; i < n.length; i += 1) chars.push([n, i]);
   const at = chars.map(([n, i]) => n.data[i]).join('').indexOf(pair);
-  const left = ([n, i]) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return r.getBoundingClientRect().left; };
+  const left = ([n, i]) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return r.getBoundingClientRect()[side]; };
   return (left(chars[at + 2]) - left(chars[at])) / 100;
 }
 
@@ -156,6 +158,86 @@ async function regions(native) {
   }
 }
 
+/** 直行：原生、只有 halt、完全沒有擠壓功能的字型，結果都要和規則一致。 */
+async function vertical(native, chars) {
+  const source = await (await fetch(FONT)).arrayBuffer();
+  document.fonts.add(await new FontFace('NoVhal', withoutHalt(source, ['vhal', 'vchw'])).load());
+  const lang = 'lang="zh-Hant-TW"';
+  const css = (font, mode) => `font-family:${font};writing-mode:${mode};font-size:100px;white-space:nowrap;text-autospace:no-autospace`;
+  const pairs = chars.flatMap((a) => chars.map((b) => [a, b]));
+  const lines = (list) => list.map((text) => `<p style="margin:0">台<span>${text}</span>台</p>`).join('');
+  const lengths = (box) => [...box.children].map((p) => { // 兩個「台」之間的距離
+    const at = (node) => { const r = document.createRange(); r.selectNodeContents(node); return r.getBoundingClientRect(); };
+    return (at(p.lastChild).top - at(p.firstChild).bottom) / 100;
+  });
+  const put = (html) => { stage.removeAttribute('style'); stage.innerHTML = html; return stage.firstElementChild; };
+  for (const mode of ['vertical-rl', 'vertical-lr']) for (const font of ['Probe', 'NoVhal', 'NoHalt']) {
+    const style = css(font, mode);
+    const alone = lengths(put(`<div ${lang} style="${style}">${lines(chars)}</div>`));
+    const want = pairs.map(([a, b]) => alone[chars.indexOf(a)] + alone[chars.indexOf(b)] - (shouldTrim(a, b) || shouldTrimExclamation(a, b) ? 0.5 : 0));
+    const html = `<div ${lang} style="${style}">${lines(pairs.map((pair) => pair.join('')))}</div>`;
+    const compare = (box, label) => lengths(box).forEach((got, i) => equal(got, want[i], `${mode} ${font} ${label} ${pairs[i].join('')}`));
+    let box = put(html);
+    equal(trimsNatively(box), native && font === 'Probe', `${mode} ${font} 原生判斷`);
+    markDom(box); compare(box, '自動');
+    const once = box.outerHTML; markDom(box); equal(box.outerHTML, once, `${mode} ${font} 重複執行`);
+    unmarkDom(box); equal(box.outerHTML, put(html).outerHTML, `${mode} ${font} 還原`);
+    box = stage.firstElementChild; markDom(box, { force: true }); compare(box, 'force');
+    compare(put(markHtml(html.replace('<div ', '<div data-cjt="marks" '))), 'markHtml');
+  }
+  // 同一個容器有橫排與直行，各自判斷。
+  const TEXT = '他說：「好」，讀《甲》『乙』走。」了';
+  const WANT = { '：「': 1.5, '」，': 1.5, '》『': 1.5, '。」': 2 };
+  for (const font of ['Probe', 'NoVhal', 'NoHalt']) {
+    const box = put(`<div ${lang}><p style="${css(font, 'horizontal-tb')}">${TEXT}</p><p style="${css(font, 'vertical-rl')}">${TEXT}</p></div>`);
+    markDom(box);
+    for (const [pair, length] of Object.entries(WANT)) {
+      equal(pairWidth(box.children[0], pair), length, `混排橫排 ${font} ${pair}`);
+      equal(pairWidth(box.children[1], pair, 'top'), length, `混排直行 ${font} ${pair}`);
+    }
+  }
+  // 縱中橫的內容不拆開。
+  const combined = put(`<p ${lang} style="${css('NoHalt', 'vertical-rl')}">走<span style="text-combine-upright:all">！「</span>走</p>`);
+  const before = combined.innerHTML; markDom(combined, { force: true });
+  if (CSS.supports('text-combine-upright', 'all')) equal(combined.innerHTML, before, '縱中橫維持原樣');
+  // 換行：每行從頂端開始，行首的開始括號維持全形。
+  const long = '在手機窄欄閱讀時，如果「開引號剛好落在行首」或「閉引號與句號落在行尾。」換行邊界會影響整段。他說：「好」，「再看一次！」（是嗎？）「走吧」。';
+  for (const font of ['Probe', 'NoVhal', 'NoHalt']) for (let height = 320; height <= 400; height += 8) {
+    const box = put(`<p ${lang} style="font:18px/1.8 ${font};writing-mode:vertical-rl;margin:0;height:${height}px">${long}</p>`); markDom(box);
+    const start = box.getBoundingClientRect().top; let line = Infinity; let bad = '';
+    const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walker.nextNode());) for (let i = 0; i < n.length; i += 1) {
+      const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const q = [...r.getClientRects()].at(-1);
+      if (q.left < line - 9) { line = q.left; if (Math.abs(q.top - start) > 0.5 || ('「『（《'.includes(n.data[i]) && q.height < 17) || '，。」！？）'.includes(n.data[i])) bad += n.data[i]; }
+    }
+    equal(bad, '', `直行換行 ${font} ${height}px`);
+  }
+}
+
+/** 視覺校正：開啟後預設收 0.2em，可以改小、設為 0，或用負值拉開；橫排與直排相同。 */
+function optical() {
+  const GROUPS = { angle: ['台《台》台', 5, 2], corner: ['台「台」台', 5, 2], paren: ['台（台）台', 5, 2], pair: ['台」「台', 3.5, 1] };
+  for (const mode of ['horizontal-tb', 'vertical-rl']) for (const font of ['Probe', 'NoVhal', 'NoHalt']) {
+    const length = (text, settings, optical = true) => {
+      stage.removeAttribute('style');
+      stage.innerHTML = `<div lang="zh-Hant-TW" style="${settings}"><p style="display:inline-block;white-space:nowrap;margin:0;font:100px ${font};writing-mode:${mode};text-autospace:no-autospace">${text}</p></div>`;
+      const box = stage.querySelector('p'); markDom(box, { optical });
+      const { width, height } = box.getBoundingClientRect(); return (mode === 'horizontal-tb' ? width : height) / 100;
+    };
+    for (const [name, [text, base, gaps]] of Object.entries(GROUPS)) {
+      const label = `視覺校正 ${mode} ${font} ${name}`;
+      equal(length(text, '', false), base, `${label} 未開啟`);
+      equal(length(text, ''), base - 0.2 * gaps, `${label} 預設`);
+      // 父層字級不同時，仍以標點自己的字級計算。沒有 @property 的舊瀏覽器不接受沒有單位的 0。
+      for (const [value, em] of [['.1em', 0.1], ['.3em', 0.3], ['0em', 0], ['-.1em', -0.1], ['-.25em', -0.25], ...(window.CSSPropertyRule ? [['0', 0]] : [])]) {
+        equal(length(text, `font-size:20px;--cjt-optical-${name}:${value}`), base - em * gaps, `${label} ${value}`);
+      }
+    }
+    // 各組互不影響：只改一組，其他仍是預設值。
+    equal(length('台《台》台「台」台', '--cjt-optical-angle:0em'), 8.6, `視覺校正 ${mode} ${font} 分別設定`);
+  }
+}
+
 window.run = async () => {
   document.fonts.add(await new FontFace('Probe', `url(${JSON.stringify(FONT)})`).load());
   stage.style.fontFamily = 'Probe';
@@ -183,7 +265,8 @@ window.run = async () => {
   }
 
   // 視覺校正：未設定時不變；設定後只加上設定值。
-  equal(em(mark('台「台」台', { optical: true })), 5, '視覺校正預設');
+  equal(em(mark('台「台」台')), 5, '沒有開啟視覺校正');
+  equal(em(mark('台「台」台', { optical: true })), 4.6, '視覺校正預設 0.2em');
   stage.style.setProperty('--cjt-optical-corner', '.1em');
   equal(em(mark('台「台」台', { optical: true })), 4.8, '視覺校正 0.1em');
   stage.style.setProperty('--cjt-optical-pair', '.1em');
@@ -213,6 +296,8 @@ window.run = async () => {
   const forced = show('m', '台」「台'); markDom(stage, { force: true });
   equal(forced.getBoundingClientRect().width / 100, 3.5, '強制標記'); unmarkDom(stage);
   await regions(native);
+  await vertical(native, chars);
+  optical();
   stage.innerHTML = '';
   return { native, checks, failures, ua: navigator.userAgent };
 };

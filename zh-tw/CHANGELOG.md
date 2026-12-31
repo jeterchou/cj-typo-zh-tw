@@ -1,5 +1,23 @@
 # 變更紀錄
 
+## 0.1.0-beta.3
+
+新增
+
+- 支援直排（`writing-mode: vertical-rl`、`vertical-lr` 等）的標點擠壓，規則與橫排相同，同一頁可以混用。`markDom` 改為依文字的實際方向量測；先前一律以橫排量測，直排在 Chrome 與 Edge 會漏收部分標點。
+- Chrome 與 Edge 原生不處理直排的冒號、分號與括號相鄰（例如 `：「`），現在由標記補足，與橫排一致。使用 `markHtml` 時，直排區塊請加上 `data-cjt="marks"`。
+- `markDom` 不更動縱中橫（`text-combine-upright: all`）的內容。
+
+- Demo 的「同一段文字」可以切換橫排與直排，環境診斷也依所選方向實測。頁首列出版號與本版變更，後段新增「與原專案的差異」，並列直排的三種狀態。
+- Demo 的視覺校正滑桿從預設的 0.2 開始，可以歸零或拉開。
+
+調整
+
+- 視覺校正仍預設關閉。載入 `optical.css` 並使用 `optical: true` 之後，未設定的組別改為各收 0.2 個字寬，先前是 0。已開啟這項功能、但只設定部分變數的網站，請把不想收的組別設為 `0em`。
+- 視覺校正可以設為負值來拉開空白，橫排與直排都有測試。數值寫成沒有單位的 `0` 也有效；不支援 `@property` 的舊瀏覽器請寫 `0em`。
+
+未開啟視覺校正時，橫排的結果不變。自動化測試：macOS 的 Safari 27.2、Windows 的 Edge 159、iPhone 模擬器的 Safari 26.2、Chromium 159、Firefox 162、WebKitGTK 2.52。Safari 與 Edge 在 GitHub 提供的主機執行，直排截圖中的括號都有轉向，沒有重疊。WebKitGTK 不會轉換括號的直排字形，因此直排只能確認間距長度。實體 iPhone 已在 App 內建的瀏覽畫面確認系統黑體的直排，Safari App 本身尚未確認這一版。
+
 ## 0.1.0-beta.2
 
 修正

@@ -1,7 +1,11 @@
-/* 可選的視覺校正：縮減單一括號外側的空白。這是視覺偏好，不是排版規範。
-   預設全部為 0；數值與字型有關，請依自己的字型設定，例如 :root { --cjt-optical-corner: .1em; }
-   需搭配 markHtml 或 markDom 的 optical: true。 */
-.cjt-optical-angle { --cjt-optical: var(--cjt-optical-angle, 0em); }
-.cjt-optical-corner { --cjt-optical: var(--cjt-optical-corner, 0em); }
-.cjt-optical-paren { --cjt-optical: var(--cjt-optical-paren, 0em); }
-.cjt-optical-pair { --cjt-optical: var(--cjt-optical-pair, 0em); }
+/* 選用的視覺校正：縮減括號與文字之間的空白。這是視覺偏好，不是排版規範。
+   載入本檔並在 markHtml 或 markDom 使用 optical: true 才會生效；未設定時每組收 .2em。
+   每組都可以分別設定，例如 :root { --cjt-optical-corner: .1em; }
+   數值越大收得越緊；0 表示不收；負值會拉開，比原本更寬。 */
+
+/* 登記為長度，讓使用者寫 0 或 0em 都有效；em 以標點自己的字級計算。 */
+@property --cjt-optical { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.cjt-optical-angle { --cjt-optical: var(--cjt-optical-angle, .2em); }
+.cjt-optical-corner { --cjt-optical: var(--cjt-optical-corner, .2em); }
+.cjt-optical-paren { --cjt-optical: var(--cjt-optical-paren, .2em); }
+.cjt-optical-pair { --cjt-optical: var(--cjt-optical-pair, .2em); }
