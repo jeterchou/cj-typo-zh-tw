@@ -49,6 +49,3 @@ jobs:
           if [ -z "$D" ]; then curl -sSfL -o d.zip "https://msedgedriver.microsoft.com/$V/edgedriver_win64.zip"; mkdir drv; unzip -qo d.zip -d drv; D=./drv/msedgedriver.exe; fi
           "$D" --version; "$D" --port=4444 & sleep 3
           node ci/check.mjs edge 4444 '{"browserName":"MicrosoftEdge","ms:edgeOptions":{"args":["--headless=new","--force-device-scale-factor=1.5"]}}'
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: "${{ matrix.name }}", path: out }

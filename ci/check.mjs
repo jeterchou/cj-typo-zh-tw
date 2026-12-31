@@ -1,6 +1,6 @@
 // 暫時的實機瀏覽器檢查：以 WebDriver 執行 test/browser.html，並擷取 Demo 畫面。
 import { createServer } from 'node:http';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 const [name, port, capsText] = process.argv.slice(2);
 const caps = JSON.parse(capsText);
@@ -35,6 +35,12 @@ await attempt('tests', async () => {
   console.log(r.ua); for (const line of r.failures.slice(0, 60)) console.log('  FAIL', line);
   if (r.failures.length || !r.checks) process.exitCode = 1;
 });
+await attempt('synth', async () => console.log('SYNTH', JSON.stringify(await js(`
+  const out = {}; const m = document.createElement('div'); document.body.append(m);
+  for (const w of [400, 700]) for (const [k, h] of [['one', '「'], ['colon', '：'], ['stop', '。」'], ['raw', '：「'], ['spans', '<span>：</span>「'], ['trimmed', '<span style="margin-inline-end:-.5em">：</span>「']]) {
+    m.innerHTML = '<span style="display:inline-block;white-space:nowrap;font:' + w + ' 100px NoHalt">' + h + '</span>';
+    out[w + k] = m.firstChild.getBoundingClientRect().width;
+  } m.remove(); return out;`))));
 await attempt('demo', async () => {
   await c('POST', `${s}/url`, { url: 'http://127.0.0.1:8126/demo/dist/index.html' });
   await sleep(2500); await shot('top');
@@ -48,4 +54,5 @@ await attempt('demo', async () => {
   }
 });
 await c('DELETE', s).catch(() => {});
-process.exit();
+for (const f of await readdir('out')) { const b = (await readFile('out/' + f)).toString('base64'); for (let i = 0; i < b.length; i += 20000) console.log('IMG', f, b.slice(i, i + 20000)); }
+setTimeout(() => process.exit(), 4000);
