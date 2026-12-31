@@ -10,8 +10,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: safari, os: macos-26 }
-          - { name: ios, os: macos-26 }
+          - { name: safari-26, os: macos-26 }
+          - { name: safari-26-intel, os: macos-26-intel }
+          - { name: safari-15, os: macos-15 }
+          - { name: safari-15-intel, os: macos-15-intel }
+          - { name: ios-26, os: macos-26 }
+          - { name: ios-15, os: macos-15 }
           - { name: edge, os: windows-2025 }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
@@ -23,23 +27,27 @@ jobs:
           curl -sSfL -o font.otf https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/TC/NotoSansTC-Regular.otf
           (cd zh-tw && node demo/build.js)
           mkdir -p out
-      - if: matrix.name == 'safari'
+      - if: startsWith(matrix.name, 'safari')
         run: |
           sw_vers; sudo safaridriver --enable; safaridriver --version
           safaridriver -p 4444 & sleep 3
-          node ci/check.mjs safari 4444 '{"browserName":"safari"}'
-      - if: matrix.name == 'ios'
+          node ci/check.mjs ${{ matrix.name }} 4444 '{"browserName":"safari"}'
+      - if: startsWith(matrix.name, 'ios')
         run: |
           sudo safaridriver --enable
           xcrun simctl list devices available | grep -E 'iOS|iPhone' | tail -20
           U=$(xcrun simctl list devices available | grep iPhone | tail -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -2
           safaridriver -p 4444 & sleep 3
-          node ci/check.mjs ios 4444 "{\"browserName\":\"safari\",\"platformName\":\"iOS\",\"safari:useSimulator\":true,\"safari:deviceUDID\":\"$U\"}"
+          node ci/check.mjs ${{ matrix.name }} 4444 "{\"browserName\":\"safari\",\"platformName\":\"iOS\",\"safari:useSimulator\":true,\"safari:deviceUDID\":\"$U\"}"
       - if: matrix.name == 'edge'
         run: |
           ls /c/Windows/Fonts | grep -iE 'msjh|mingliu|simsun|msyh' || echo 'no TC fonts'
-          "$EDGEWEBDRIVER/msedgedriver.exe" --port=4444 & sleep 3
+          env | grep -i driver || true
+          V=$(powershell -c "(Get-Item 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe').VersionInfo.ProductVersion" | tr -d '\r'); echo "Edge $V"
+          D=$(ls /c/SeleniumWebDrivers/EdgeDriver/msedgedriver.exe 2>/dev/null || true)
+          if [ -z "$D" ]; then curl -sSfL -o d.zip "https://msedgedriver.microsoft.com/$V/edgedriver_win64.zip"; mkdir drv; unzip -qo d.zip -d drv; D=./drv/msedgedriver.exe; fi
+          "$D" --version; "$D" --port=4444 & sleep 3
           node ci/check.mjs edge 4444 '{"browserName":"MicrosoftEdge","ms:edgeOptions":{"args":["--headless=new","--force-device-scale-factor=1.5"]}}'
       - if: always()
         uses: actions/upload-artifact@v4
