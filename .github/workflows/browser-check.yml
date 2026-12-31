@@ -1,0 +1,46 @@
+name: Browser check
+on:
+  push:
+    branches: [claude/browser-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: safari, os: macos-26 }
+          - { name: ios, os: macos-26 }
+          - { name: edge, os: windows-2025 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSfL -o font.otf https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/TC/NotoSansTC-Regular.otf
+          (cd zh-tw && node demo/build.js)
+          mkdir -p out
+      - if: matrix.name == 'safari'
+        run: |
+          sw_vers; sudo safaridriver --enable; safaridriver --version
+          safaridriver -p 4444 & sleep 3
+          node ci/check.mjs safari 4444 '{"browserName":"safari"}'
+      - if: matrix.name == 'ios'
+        run: |
+          sudo safaridriver --enable
+          xcrun simctl list devices available | grep -E 'iOS|iPhone' | tail -20
+          U=$(xcrun simctl list devices available | grep iPhone | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -2
+          safaridriver -p 4444 & sleep 3
+          node ci/check.mjs ios 4444 "{\"browserName\":\"safari\",\"platformName\":\"iOS\",\"safari:useSimulator\":true,\"safari:deviceUDID\":\"$U\"}"
+      - if: matrix.name == 'edge'
+        run: |
+          ls /c/Windows/Fonts | grep -iE 'msjh|mingliu|simsun|msyh' || echo 'no TC fonts'
+          "$EDGEWEBDRIVER/msedgedriver.exe" --port=4444 & sleep 3
+          node ci/check.mjs edge 4444 '{"browserName":"MicrosoftEdge","ms:edgeOptions":{"args":["--headless=new","--force-device-scale-factor=1.5"]}}'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.name }}", path: out }
