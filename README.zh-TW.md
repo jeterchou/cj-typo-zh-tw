@@ -73,7 +73,7 @@ const output = markHtml(html);
 
 ## 瀏覽器支援
 
-0.1.0-beta.3 已在 Chromium 159、Firefox 162、WebKitGTK 2.52.6 通過自動化測試。iPhone 的 Safari 是另外以人工確認，適用版本為 0.1.0-beta.1 的標點規則，不包含之後的變更與直排。macOS 的 Safari 與 Windows 的 Edge 尚未實機測試。自動化測試包含橫排與直排，但 WebKitGTK 的直排只能確認間距長度，見[已知限制](zh-tw/README.md#已知限制)。
+0.1.0-beta.3 已在 macOS 的 Safari 27.2、Windows 的 Edge 159、iPhone 模擬器的 Safari 26.2，以及 Chromium 159、Firefox 162、WebKitGTK 2.52.6 通過自動化測試。Safari 與 Edge 使用 GitHub 提供的主機執行，並檢查過直排截圖：括號有轉向，也沒有重疊。實體 iPhone 只以人工確認過 0.1.0-beta.1 的標點規則，不包含之後的變更與 Safari 的直排畫面。自動化測試包含橫排與直排，但 WebKitGTK 的直排只能確認間距長度，見[已知限制](zh-tw/README.md#已知限制)。
 
 ## 相較於原始 CJ-Typo 的改善
 

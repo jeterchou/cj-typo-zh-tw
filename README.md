@@ -86,7 +86,7 @@ It is a style choice, not a requirement. The W3C [Requirements for Chinese Text 
 
 ## Browser support
 
-0.1.0-beta.3 passed automated tests in Chromium 159, Firefox 162 and WebKitGTK 2.52.6. Safari on iPhone was checked separately by hand; that check applies to the punctuation rules in 0.1.0-beta.1, not to later changes or vertical text. Safari on macOS and Edge on Windows have not been tested on real devices. The automated tests cover horizontal and vertical text. In WebKitGTK they confirm only the length of vertical spacing, because that port does not rotate brackets in vertical text.
+0.1.0-beta.3 passed automated tests in Safari 27.2 on macOS, Edge 159 on Windows, Safari 26.2 in the iPhone simulator, Chromium 159, Firefox 162 and WebKitGTK 2.52.6. Safari and Edge ran on machines hosted by GitHub, and screenshots of their vertical text were checked: brackets rotate and do not overlap. On a physical iPhone, only the punctuation rules in 0.1.0-beta.1 have been checked by hand, not later changes or vertical text in Safari. The automated tests cover horizontal and vertical text. In WebKitGTK they confirm only the length of vertical spacing, because that port does not rotate brackets in vertical text.
 
 ## Improvements over the original CJ-Typo
 

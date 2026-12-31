@@ -16,7 +16,7 @@
 - 視覺校正仍預設關閉。載入 `optical.css` 並使用 `optical: true` 之後，未設定的組別改為各收 0.2 個字寬，先前是 0。已開啟這項功能、但只設定部分變數的網站，請把不想收的組別設為 `0em`。
 - 視覺校正可以設為負值來拉開空白，橫排與直排都有測試。數值寫成沒有單位的 `0` 也有效；不支援 `@property` 的舊瀏覽器請寫 `0em`。
 
-未開啟視覺校正時，橫排的結果不變。自動化測試：Chromium 159、Firefox 162、WebKitGTK 2.52。直排在 WebKitGTK 只能確認間距長度，因為它不會轉換括號的直排字形；iPhone 只以 Noto Sans TC 看過畫面，Mac 尚未實機測試。
+未開啟視覺校正時，橫排的結果不變。自動化測試：macOS 的 Safari 27.2、Windows 的 Edge 159、iPhone 模擬器的 Safari 26.2、Chromium 159、Firefox 162、WebKitGTK 2.52。Safari 與 Edge 在 GitHub 提供的主機執行，直排截圖中的括號都有轉向，沒有重疊。WebKitGTK 不會轉換括號的直排字形，因此直排只能確認間距長度。這一版尚未在實體 iPhone 的 Safari 完整確認。
 
 ## 0.1.0-beta.2
 
